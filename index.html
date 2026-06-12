@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyQuest - Learn Python Coding</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #10b981;
+            --secondary-dark: #059669;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --bg-card: #1e293b;
+            --bg-elevated: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #475569;
+            --success-bg: #064e3b;
+            --error-bg: #7f1d1d;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.3), 0 2px 4px -2px rgba(0,0,0,0.2);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px var(--primary); }
+            50% { box-shadow: 0 0 20px var(--primary), 0 0 30px var(--primary); }
+        }
+
+        .animate-fade { animation: fadeIn 0.5s ease-out; }
+        .animate-slide { animation: slideIn 0.4s ease-out; }
+        .animate-bounce { animation: bounceIn 0.6s ease-out; }
+        .animate-shake { animation: shake 0.4s ease-out; }
+        .animate-pulse { animation: pulse 2s infinite; }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg-elevated);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .stat-badge .icon {
+            font-size: 1.1rem;
+        }
+
+        .btn-home {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.3rem;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-home:hover {
+            background: var(--bg-elevated);
+            color: var(--text);
+        }
+
+        /* Welcome Screen */
+        .welcome {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .welcome h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome .subtitle {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            margin-bottom: 50px;
+        }
+
+        .level-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .level-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .level-card.beginner { border-color: var(--secondary); }
+        .level-card.beginner:hover { box-shadow: 0 10px 30px rgba(16,185,129,0.2); }
+        .level-card.intermediate { border-color: var(--primary); }
+        .level-card.intermediate:hover { box-shadow: 0 10px 30px rgba(59,130,246,0.2); }
+        .level-card.advanced { border-color: var(--accent); }
+        .level-card.advanced:hover { box-shadow: 0 10px 30px rgba(245,158,11,0.2); }
+
+        .level-card .level-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .level-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+        }
+
+        .level-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .level-progress {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .level-progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .level-card.beginner .level-progress-fill { background: var(--secondary); }
+        .level-card.intermediate .level-progress-fill { background: var(--primary); }
+        .level-card.advanced .level-progress-fill { background: var(--accent); }
+
+        .level-card .progress-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Challenge Screen */
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .challenge-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .challenge-number {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .challenge-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: var(--secondary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-hint {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-hint:hover:not(:disabled) {
+            background: #d97706;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .challenge-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .challenge-content {
+                grid-template-columns: 1fr;
+            }
+            .welcome h1 {
+                font-size: 2.2rem;
+            }
+            .level-cards {
+                grid-template-columns: 1fr;
+            }
+            .header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .header-stats {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        .challenge-description {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .challenge-description h2 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .challenge-description .task {
+            color: var(--text);
+            line-height: 1.7;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .challenge-description .expected {
+            background: var(--bg-elevated);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--secondary);
+            margin-top: 10px;
+            white-space: pre-wrap;
+        }
+
+        .expected-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* Code Editor */
+        .editor-panel {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .editor-tab {
+            padding: 6px 14px;
+            background: var(--bg-elevated);
+            border-radius: 6px 6px 0 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .editor-tab.active {
+            background: #1a1a2e;
+            color: var(--text);
+        }
+
+        .code-editor-wrapper {
+            position: relative;
+            flex: 1;
+            min-height: 200px;
+        }
+
+        .code-editor {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            background: #1a1a2e;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            tab-size: 4;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow-x: auto;
+        }
+
+        .code-editor:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        .code-editor::placeholder {
+            color: #4a5568;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Results */
+        .result-panel {
+            margin-top: 15px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .result-panel.show {
+            display: block;
+        }
+
+        .result-panel.success {
+            background: var(--success-bg);
+            border: 1px solid var(--secondary);
+            color: #a7f3d0;
+        }
+
+        .result-panel.error {
+            background: var(--error-bg);
+            border: 1px solid var(--danger);
+            color: #fca5a5;
+        }
+
+        .result-panel h4 {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Hints */
+        .hints-panel {
+            margin-top: 15px;
+        }
+
+        .hint-item {
+            background: var(--bg-elevated);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .hint-item .hint-label {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        /* Achievements */
+        .achievements-section {
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .achievements-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .achievement {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .achievement.unlocked {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, var(--bg-card), rgba(245,158,11,0.1));
+        }
+
+        .achievement.locked {
+            opacity: 0.5;
+        }
+
+        .achievement .ach-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .achievement .ach-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .achievement .ach-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            animation: slideIn 0.4s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            max-width: 350px;
+        }
+
+        .toast.achievement-toast {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, var(--bg-card), rgba(245,158,11,0.15));
+        }
+
+        .toast .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Streak display */
+        .streak-display {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .streak-count {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .streak-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Level complete modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            animation: bounceIn 0.5s ease-out;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .modal p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        .modal .modal-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 25px;
+        }
+
+        .modal .modal-stat {
+            text-align: center;
+        }
+
+        .modal .modal-stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .modal .modal-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Challenge list sidebar */
+        .challenge-list-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 14px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .challenge-list-btn:hover {
+            background: var(--border);
+        }
+
+        .challenge-selector {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .challenge-selector.show {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .challenge-selector-item {
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .challenge-selector-item:hover {
+            background: var(--bg-elevated);
+        }
+
+        .challenge-selector-item.completed {
+            color: var(--secondary);
+        }
+
+        .challenge-selector-item.current {
+            background: var(--bg-elevated);
+            border: 1px solid var(--primary);
+        }
+
+        .challenge-selector-item .check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        .challenge-selector-item.completed .check {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal"></div>
+    </div>
+
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div class="screen active" id="welcomeScreen">
+            <div class="welcome">
+                <h1>PyQuest</h1>
+                <p class="subtitle">Master Python through interactive coding challenges</p>
+
+                <div class="level-cards" id="levelCards">
+                    <div class="level-card beginner" onclick="startLevel('beginner')">
+                        <div class="level-icon">🌱</div>
+                        <h3>Beginner</h3>
+                        <p>Variables, print, loops, conditionals, functions, and more. Perfect for those starting their Python journey.</p>
+                        <div class="level-progress">
+                            <div class="level-progress-fill" id="progressBeginner" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="progressTextBeginner">0 / 12 completed</div>
+                    </div>
+                    <div class="level-card intermediate" onclick="startLevel('intermediate')">
+                        <div class="level-icon">🚀</div>
+                        <h3>Intermediate</h3>
+                        <p>List comprehensions, classes, decorators, error handling, and more. Level up your Python skills.</p>
+                        <div class="level-progress">
+                            <div class="level-progress-fill" id="progressIntermediate" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="progressTextIntermediate">0 / 12 completed</div>
+                    </div>
+                    <div class="level-card advanced" onclick="startLevel('advanced')">
+                        <div class="level-icon">⚡</div>
+                        <h3>Advanced</h3>
+                        <p>Generators, async/await, design patterns, algorithms, and more. Master Python like a pro.</p>
+                        <div class="level-progress">
+                            <div class="level-progress-fill" id="progressAdvanced" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-text" id="progressTextAdvanced">0 / 12 completed</div>
+                    </div>
+                </div>
+
+                <div class="achievements-section">
+                    <h3>🏆 Achievements</h3>
+                    <div class="achievements-grid" id="achievementsGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Challenge Screen -->
+        <div class="screen" id="challengeScreen">
+            <div class="header">
+                <div class="header-left">
+                    <button class="btn-home" onclick="goHome()" title="Back to Home">&#8592;</button>
+                    <span class="logo">PyQuest</span>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-badge"><span class="icon">⭐</span> <span id="scoreDisplay">0</span></div>
+                    <div class="stat-badge"><span class="icon">🔥</span> <span id="streakDisplay">0</span></div>
+                    <div class="stat-badge"><span class="icon">✅</span> <span id="completedDisplay">0</span></div>
+                </div>
+            </div>
+
+            <div class="challenge-header">
+                <div class="challenge-info">
+                    <span class="challenge-number" id="challengeNumber">Challenge 1 of 12</span>
+                    <button class="challenge-list-btn" onclick="toggleChallengeList()">📋 All Challenges</button>
+                </div>
+                <div class="challenge-nav">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="prevChallenge()">← Prev</button>
+                    <button class="btn btn-secondary" id="nextBtn" onclick="nextChallenge()">Next →</button>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-bar-fill" id="challengeProgress" style="width: 0%"></div>
+            </div>
+
+            <div class="challenge-selector" id="challengeSelector"></div>
+
+            <div class="challenge-content">
+                <div class="challenge-description">
+                    <h2 id="challengeTitle">Challenge Title</h2>
+                    <div class="task" id="challengeTask">Task description goes here</div>
+                    <div class="expected-label">Expected Output:</div>
+                    <div class="expected" id="challengeExpected">expected output</div>
+                </div>
+
+                <div class="editor-panel">
+                    <div class="editor-tabs">
+                        <div class="editor-tab active">solution.py</div>
+                    </div>
+                    <div class="code-editor-wrapper">
+                        <textarea class="code-editor" id="codeEditor" placeholder="# Write your Python code here..." spellcheck="false"></textarea>
+                    </div>
+                    <div class="editor-actions">
+                        <button class="btn btn-success" onclick="submitAnswer()">▶ Submit</button>
+                        <button class="btn btn-hint" id="hintBtn" onclick="showHint()">💡 Hint (<span id="hintCount">3</span>)</button>
+                        <button class="btn btn-secondary" onclick="resetCode()">↺ Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-panel" id="resultPanel">
+                <h4 id="resultTitle"></h4>
+                <p id="resultMessage"></p>
+            </div>
+
+            <div class="hints-panel" id="hintsPanel"></div>
+        </div>
+    </div>
+
+    <script>
+    // ==========================================
+    // PYQUEST - Python Learning Game
+    // ==========================================
+
+    // Challenge Data
+    const challenges = {
+        beginner: [
+            {
+                title: "Hello, World!",
+                task: "Write a Python statement that prints \"Hello, World!\" to the console.",
+                expected: "Hello, World!",
+                starterCode: "",
+                hints: [
+                    "Use the print() function to display text",
+                    "Strings in Python are enclosed in quotes (single or double)",
+                    "The answer is: print(\"Hello, World!\")"
+                ],
+                validation: (code) => {
+                    const c = code.trim().replace(/'/g, '"');
+                    return c.includes('print') && c.includes('"Hello, World!"');
+                }
+            },
+            {
+                title: "Variables and Assignment",
+                task: "Create a variable called <code>name</code> and assign it the string value \"Python\", then print it.",
+                expected: "Python",
+                starterCode: "",
+                hints: [
+                    "Use the = operator to assign values to variables",
+                    "Assign the string \"Python\" to a variable named 'name'",
+                    "name = \"Python\" followed by print(name)"
+                ],
+                validation: (code) => {
+                    const c = code.trim().replace(/'/g, '"');
+                    return c.includes('name') && c.includes('=') && c.includes('"Python"') && c.includes('print');
+                }
+            },
+            {
+                title: "Basic Arithmetic",
+                task: "Calculate and print the result of 15 multiplied by 7. Store it in a variable called <code>result</code>.",
+                expected: "105",
+                starterCode: "",
+                hints: [
+                    "Use the * operator for multiplication",
+                    "Store 15 * 7 in a variable called result",
+                    "result = 15 * 7 followed by print(result)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('result') && c.includes('=') && (c.includes('15 * 7') || c.includes('15*7') || c.includes('7 * 15') || c.includes('7*15') || c.includes('105')) && c.includes('print');
+                }
+            },
+            {
+                title: "String Concatenation",
+                task: "Create two variables: <code>first</code> = \"Hello\" and <code>second</code> = \"World\". Print them joined with a space: \"Hello World\".",
+                expected: "Hello World",
+                starterCode: "",
+                hints: [
+                    "You can join strings using the + operator",
+                    "Don't forget to add a space between the words: first + \" \" + second",
+                    "first = \"Hello\"\nsecond = \"World\"\nprint(first + \" \" + second)"
+                ],
+                validation: (code) => {
+                    const c = code.trim().replace(/'/g, '"');
+                    return c.includes('first') && c.includes('second') && c.includes('"Hello"') && c.includes('"World"') && c.includes('print');
+                }
+            },
+            {
+                title: "User Input Simulation",
+                task: "Write code that assigns the value \"Alice\" to a variable called <code>user</code> (simulating input), then prints \"Welcome, Alice!\"",
+                expected: "Welcome, Alice!",
+                starterCode: "",
+                hints: [
+                    "Create a variable user with the value \"Alice\"",
+                    "Use string concatenation or f-strings to build the message",
+                    "user = \"Alice\"\nprint(\"Welcome, \" + user + \"!\")\n# or: print(f\"Welcome, {user}!\")"
+                ],
+                validation: (code) => {
+                    const c = code.trim().replace(/'/g, '"');
+                    return c.includes('user') && c.includes('"Alice"') && c.includes('print') && (c.includes('Welcome') || c.includes('welcome'));
+                }
+            },
+            {
+                title: "If/Else Conditional",
+                task: "Write code that sets <code>age = 20</code>. If age is 18 or above, print \"Adult\". Otherwise print \"Minor\".",
+                expected: "Adult",
+                starterCode: "",
+                hints: [
+                    "Use an if statement with the >= operator",
+                    "The condition should check if age >= 18",
+                    "age = 20\nif age >= 18:\n    print(\"Adult\")\nelse:\n    print(\"Minor\")"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('age') && c.includes('20') && c.includes('if') && c.includes('18') && c.includes('print') && (c.includes('Adult') || c.includes('adult'));
+                }
+            },
+            {
+                title: "For Loop",
+                task: "Write a for loop that prints the numbers 1 through 5, each on a new line.",
+                expected: "1\n2\n3\n4\n5",
+                starterCode: "",
+                hints: [
+                    "Use the range() function with a for loop",
+                    "range(1, 6) generates numbers 1 through 5",
+                    "for i in range(1, 6):\n    print(i)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('for') && c.includes('range') && c.includes('print');
+                }
+            },
+            {
+                title: "While Loop",
+                task: "Write a while loop that starts with <code>count = 0</code> and prints count values 0, 1, 2 (each on new line), incrementing until count reaches 3.",
+                expected: "0\n1\n2",
+                starterCode: "",
+                hints: [
+                    "Initialize count = 0 and loop while count < 3",
+                    "Print count inside the loop, then increment with count += 1",
+                    "count = 0\nwhile count < 3:\n    print(count)\n    count += 1"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('while') && c.includes('count') && c.includes('print');
+                }
+            },
+            {
+                title: "Lists Basics",
+                task: "Create a list called <code>fruits</code> with [\"apple\", \"banana\", \"cherry\"] and print the second element.",
+                expected: "banana",
+                starterCode: "",
+                hints: [
+                    "Lists use square brackets [] and items are separated by commas",
+                    "List indexing starts at 0, so the second element is at index 1",
+                    "fruits = [\"apple\", \"banana\", \"cherry\"]\nprint(fruits[1])"
+                ],
+                validation: (code) => {
+                    const c = code.trim().replace(/'/g, '"');
+                    return c.includes('fruits') && c.includes('[') && c.includes(']') && c.includes('print') && (c.includes('[1]') || c.includes('banana'));
+                }
+            },
+            {
+                title: "Simple Function",
+                task: "Define a function called <code>greet</code> that takes a <code>name</code> parameter and returns \"Hello, \" + name. Then print the result of calling greet(\"Python\").",
+                expected: "Hello, Python",
+                starterCode: "",
+                hints: [
+                    "Use the def keyword to define a function",
+                    "The function should return (not print) the greeting string",
+                    "def greet(name):\n    return \"Hello, \" + name\n\nprint(greet(\"Python\"))"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('def') && c.includes('greet') && c.includes('name') && c.includes('return') && c.includes('print');
+                }
+            },
+            {
+                title: "String Formatting (f-strings)",
+                task: "Create variables <code>item = \"book\"</code> and <code>price = 9.99</code>. Use an f-string to print \"The book costs $9.99\".",
+                expected: "The book costs $9.99",
+                starterCode: "",
+                hints: [
+                    "f-strings start with f before the quote: f\"text {variable}\"",
+                    "Place variables inside curly braces within the f-string",
+                    "item = \"book\"\nprice = 9.99\nprint(f\"The {item} costs ${price}\")"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('item') && c.includes('price') && c.includes('9.99') && c.includes('print') && (c.includes('f"') || c.includes("f'"));
+                }
+            },
+            {
+                title: "List Operations",
+                task: "Create a list <code>numbers = [3, 1, 4, 1, 5]</code>. Print the length of the list using len().",
+                expected: "5",
+                starterCode: "",
+                hints: [
+                    "The len() function returns the number of items in a list",
+                    "Pass the list to len() and print the result",
+                    "numbers = [3, 1, 4, 1, 5]\nprint(len(numbers))"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('numbers') && c.includes('[3') && c.includes('len') && c.includes('print');
+                }
+            }
+        ],
+        intermediate: [
+            {
+                title: "List Comprehension",
+                task: "Create a list called <code>squares</code> using a list comprehension that contains the squares of numbers 1 through 5. Print the list.",
+                expected: "[1, 4, 9, 16, 25]",
+                starterCode: "",
+                hints: [
+                    "List comprehensions use the syntax [expression for item in iterable]",
+                    "Use x**2 to square a number and range(1, 6) for numbers 1-5",
+                    "squares = [x**2 for x in range(1, 6)]\nprint(squares)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('squares') && c.includes('[') && c.includes('for') && c.includes('in') && c.includes('range') && c.includes('print');
+                }
+            },
+            {
+                title: "Dictionary Basics",
+                task: "Create a dictionary <code>person</code> with keys \"name\" (value \"Alice\") and \"age\" (value 30). Print the name value.",
+                expected: "Alice",
+                starterCode: "",
+                hints: [
+                    "Dictionaries use curly braces {} with key: value pairs",
+                    "Access values using dictionary[key] syntax",
+                    "person = {\"name\": \"Alice\", \"age\": 30}\nprint(person[\"name\"])"
+                ],
+                validation: (code) => {
+                    const c = code.trim().replace(/'/g, '"');
+                    return c.includes('person') && c.includes('{') && c.includes('"name"') && c.includes('"Alice"') && c.includes('print');
+                }
+            },
+            {
+                title: "Try/Except Error Handling",
+                task: "Write a try/except block that tries to convert \"hello\" to an integer and catches the ValueError, printing \"Conversion failed\".",
+                expected: "Conversion failed",
+                starterCode: "",
+                hints: [
+                    "int(\"hello\") will raise a ValueError",
+                    "Use try: ... except ValueError: ... to catch the error",
+                    "try:\n    int(\"hello\")\nexcept ValueError:\n    print(\"Conversion failed\")"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('try') && c.includes('except') && c.includes('ValueError') && c.includes('int') && c.includes('print') && c.includes('Conversion failed');
+                }
+            },
+            {
+                title: "Class Definition",
+                task: "Define a class <code>Dog</code> with an __init__ method that takes <code>name</code> and stores it as self.name. Add a <code>bark</code> method that returns \"Woof!\". Create an instance and print its bark.",
+                expected: "Woof!",
+                starterCode: "",
+                hints: [
+                    "Use class Dog: to start the class definition",
+                    "The __init__ method uses self as the first parameter",
+                    "class Dog:\n    def __init__(self, name):\n        self.name = name\n    def bark(self):\n        return \"Woof!\"\n\ndog = Dog(\"Rex\")\nprint(dog.bark())"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('class Dog') && c.includes('__init__') && c.includes('self') && c.includes('bark') && c.includes('Woof!') && c.includes('print');
+                }
+            },
+            {
+                title: "Inheritance",
+                task: "Define a class <code>Animal</code> with a method <code>speak</code> that returns \"...\". Define <code>Cat</code> that inherits from Animal and overrides speak to return \"Meow!\". Print Cat().speak().",
+                expected: "Meow!",
+                starterCode: "",
+                hints: [
+                    "Use class Cat(Animal): to inherit from Animal",
+                    "Override the speak method in the Cat class",
+                    "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow!\"\n\nprint(Cat().speak())"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('class Animal') && c.includes('class Cat') && c.includes('Animal') && c.includes('speak') && c.includes('Meow!') && c.includes('print');
+                }
+            },
+            {
+                title: "Lambda Functions",
+                task: "Create a lambda function called <code>double</code> that takes x and returns x * 2. Print the result of double(7).",
+                expected: "14",
+                starterCode: "",
+                hints: [
+                    "Lambda syntax: lambda parameters: expression",
+                    "Assign the lambda to a variable: double = lambda x: x * 2",
+                    "double = lambda x: x * 2\nprint(double(7))"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('lambda') && c.includes('double') && c.includes('print') && (c.includes('x * 2') || c.includes('x*2') || c.includes('2 * x') || c.includes('2*x'));
+                }
+            },
+            {
+                title: "Map Function",
+                task: "Use <code>map()</code> with a lambda to double each number in [1, 2, 3, 4, 5]. Convert to a list and print it.",
+                expected: "[2, 4, 6, 8, 10]",
+                starterCode: "",
+                hints: [
+                    "map() takes a function and an iterable as arguments",
+                    "Use list() to convert the map object to a list",
+                    "result = list(map(lambda x: x * 2, [1, 2, 3, 4, 5]))\nprint(result)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('map') && c.includes('lambda') && c.includes('list') && c.includes('print');
+                }
+            },
+            {
+                title: "Filter Function",
+                task: "Use <code>filter()</code> with a lambda to get only even numbers from [1, 2, 3, 4, 5, 6, 7, 8]. Print the result as a list.",
+                expected: "[2, 4, 6, 8]",
+                starterCode: "",
+                hints: [
+                    "filter() keeps items where the function returns True",
+                    "Use x % 2 == 0 to check for even numbers",
+                    "result = list(filter(lambda x: x % 2 == 0, [1, 2, 3, 4, 5, 6, 7, 8]))\nprint(result)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('filter') && c.includes('lambda') && c.includes('% 2') && c.includes('print');
+                }
+            },
+            {
+                title: "Decorator Basics",
+                task: "Write a decorator <code>uppercase</code> that converts the return value of a function to uppercase. Apply it to a function <code>greet</code> that returns \"hello world\". Print greet().",
+                expected: "HELLO WORLD",
+                starterCode: "",
+                hints: [
+                    "A decorator is a function that wraps another function",
+                    "Use @uppercase syntax above the function definition",
+                    "def uppercase(func):\n    def wrapper():\n        return func().upper()\n    return wrapper\n\n@uppercase\ndef greet():\n    return \"hello world\"\n\nprint(greet())"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('def uppercase') && c.includes('def greet') && c.includes('@uppercase') && c.includes('wrapper') && c.includes('print');
+                }
+            },
+            {
+                title: "Dictionary Comprehension",
+                task: "Create a dictionary comprehension that maps numbers 1-5 to their cubes. Store it in <code>cubes</code> and print it.",
+                expected: "{1: 1, 2: 8, 3: 27, 4: 64, 5: 125}",
+                starterCode: "",
+                hints: [
+                    "Dict comprehension syntax: {key: value for item in iterable}",
+                    "Use x**3 or x*x*x for cubing",
+                    "cubes = {x: x**3 for x in range(1, 6)}\nprint(cubes)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('cubes') && c.includes('{') && c.includes('for') && c.includes('in') && (c.includes('**3') || c.includes('* x * x') || c.includes('*x*x')) && c.includes('print');
+                }
+            },
+            {
+                title: "Multiple Exception Handling",
+                task: "Write code that tries to access index 10 of [1, 2, 3]. Catch both IndexError and TypeError, printing \"Error caught\" for IndexError.",
+                expected: "Error caught",
+                starterCode: "",
+                hints: [
+                    "A list with 3 items will raise IndexError when accessing index 10",
+                    "You can have multiple except blocks",
+                    "try:\n    lst = [1, 2, 3]\n    print(lst[10])\nexcept IndexError:\n    print(\"Error caught\")\nexcept TypeError:\n    print(\"Type error\")"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('try') && c.includes('except IndexError') && c.includes('except TypeError') && c.includes('Error caught') && c.includes('print');
+                }
+            },
+            {
+                title: "String Methods",
+                task: "Create a string <code>text = \"  Hello, Python World!  \"</code>. Strip whitespace, convert to lowercase, and split by spaces. Print the resulting list.",
+                expected: "['hello,', 'python', 'world!']",
+                starterCode: "",
+                hints: [
+                    "Use .strip() to remove whitespace, .lower() for lowercase, .split() to split",
+                    "You can chain methods: text.strip().lower().split()",
+                    "text = \"  Hello, Python World!  \"\nresult = text.strip().lower().split()\nprint(result)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('text') && c.includes('strip') && c.includes('lower') && c.includes('split') && c.includes('print');
+                }
+            }
+        ],
+        advanced: [
+            {
+                title: "Generator Function",
+                task: "Write a generator function <code>countdown</code> that yields numbers from n down to 1. Use it to print countdown from 3.",
+                expected: "3\n2\n1",
+                starterCode: "",
+                hints: [
+                    "Use the yield keyword instead of return in the function",
+                    "Use a while loop that decrements and yields each value",
+                    "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nfor num in countdown(3):\n    print(num)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('def countdown') && c.includes('yield') && c.includes('for') && c.includes('print');
+                }
+            },
+            {
+                title: "Context Manager",
+                task: "Write a context manager class <code>Timer</code> that prints \"Start\" on enter and \"End\" on exit. Use it with a with statement.",
+                expected: "Start\nEnd",
+                starterCode: "",
+                hints: [
+                    "Implement __enter__ and __exit__ methods",
+                    "__enter__ is called at 'with', __exit__ at the end of the block",
+                    "class Timer:\n    def __enter__(self):\n        print(\"Start\")\n        return self\n    def __exit__(self, *args):\n        print(\"End\")\n\nwith Timer():\n    pass"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('class Timer') && c.includes('__enter__') && c.includes('__exit__') && c.includes('with') && c.includes('Start') && c.includes('End');
+                }
+            },
+            {
+                title: "Async/Await Concept",
+                task: "Write an async function <code>fetch_data</code> that simulates awaiting a coroutine by returning \"Data loaded\". Write another async function <code>main</code> that awaits fetch_data and prints the result. Show the asyncio.run(main()) call.",
+                expected: "Data loaded",
+                starterCode: "",
+                hints: [
+                    "Use 'async def' to define async functions",
+                    "Use 'await' to call async functions from other async functions",
+                    "import asyncio\n\nasync def fetch_data():\n    return \"Data loaded\"\n\nasync def main():\n    result = await fetch_data()\n    print(result)\n\nasyncio.run(main())"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('async def') && c.includes('await') && c.includes('fetch_data') && c.includes('print') && c.includes('asyncio');
+                }
+            },
+            {
+                title: "Singleton Pattern",
+                task: "Implement the Singleton design pattern: a class <code>Singleton</code> where calling Singleton() always returns the same instance. Verify by printing whether two instances are the same object (True).",
+                expected: "True",
+                starterCode: "",
+                hints: [
+                    "Override __new__ to control instance creation",
+                    "Store the instance as a class variable and return it if it exists",
+                    "class Singleton:\n    _instance = None\n    def __new__(cls):\n        if cls._instance is None:\n            cls._instance = super().__new__(cls)\n        return cls._instance\n\na = Singleton()\nb = Singleton()\nprint(a is b)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('class Singleton') && c.includes('__new__') && c.includes('_instance') && c.includes('print') && (c.includes('is') || c.includes('True'));
+                }
+            },
+            {
+                title: "Binary Search Algorithm",
+                task: "Implement a function <code>binary_search(arr, target)</code> that returns the index of target in a sorted array, or -1 if not found. Test with arr=[1,3,5,7,9,11] and target=7. Print the result.",
+                expected: "3",
+                starterCode: "",
+                hints: [
+                    "Use two pointers (low, high) and find the middle element",
+                    "Compare middle element with target and narrow the search range",
+                    "def binary_search(arr, target):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\nprint(binary_search([1,3,5,7,9,11], 7))"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('def binary_search') && c.includes('low') && c.includes('high') && c.includes('mid') && c.includes('while') && c.includes('print');
+                }
+            },
+            {
+                title: "Stack Data Structure",
+                task: "Implement a <code>Stack</code> class with push, pop, and peek methods. Push 1, 2, 3, then pop once and print the popped value.",
+                expected: "3",
+                starterCode: "",
+                hints: [
+                    "Use a list internally to store stack elements",
+                    "push appends, pop removes and returns the last element",
+                    "class Stack:\n    def __init__(self):\n        self.items = []\n    def push(self, item):\n        self.items.append(item)\n    def pop(self):\n        return self.items.pop()\n    def peek(self):\n        return self.items[-1]\n\ns = Stack()\ns.push(1)\ns.push(2)\ns.push(3)\nprint(s.pop())"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('class Stack') && c.includes('push') && c.includes('pop') && c.includes('peek') && c.includes('print');
+                }
+            },
+            {
+                title: "Recursion - Fibonacci",
+                task: "Write a recursive function <code>fib(n)</code> that returns the nth Fibonacci number (0-indexed: fib(0)=0, fib(1)=1). Print fib(10).",
+                expected: "55",
+                starterCode: "",
+                hints: [
+                    "Base cases: fib(0) = 0, fib(1) = 1",
+                    "Recursive case: fib(n) = fib(n-1) + fib(n-2)",
+                    "def fib(n):\n    if n <= 0:\n        return 0\n    elif n == 1:\n        return 1\n    return fib(n-1) + fib(n-2)\n\nprint(fib(10))"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('def fib') && (c.includes('fib(n-1)') || c.includes('fib(n - 1)')) && c.includes('return') && c.includes('print');
+                }
+            },
+            {
+                title: "Regular Expressions",
+                task: "Use the re module to find all email-like patterns in the string \"Contact us at info@example.com or support@test.org\". Print the list of matches.",
+                expected: "['info@example.com', 'support@test.org']",
+                starterCode: "",
+                hints: [
+                    "Import re and use re.findall() with a pattern",
+                    "Email pattern: [a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}",
+                    "import re\n\ntext = \"Contact us at info@example.com or support@test.org\"\npattern = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'\nresult = re.findall(pattern, text)\nprint(result)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('import re') && c.includes('findall') && c.includes('@') && c.includes('print');
+                }
+            },
+            {
+                title: "Type Hints",
+                task: "Write a function <code>add_numbers</code> with type hints that takes two integers and returns their sum as an integer. Include the return type annotation. Print add_numbers(5, 3).",
+                expected: "8",
+                starterCode: "",
+                hints: [
+                    "Type hints: def func(param: type) -> return_type:",
+                    "Use int as the type for both parameters and return",
+                    "def add_numbers(a: int, b: int) -> int:\n    return a + b\n\nprint(add_numbers(5, 3))"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('def add_numbers') && c.includes(': int') && c.includes('-> int') && c.includes('return') && c.includes('print');
+                }
+            },
+            {
+                title: "Decorator with Arguments",
+                task: "Write a decorator <code>repeat(n)</code> that makes a function execute n times. Apply @repeat(3) to a function <code>say_hello</code> that prints \"Hello!\". Call say_hello().",
+                expected: "Hello!\nHello!\nHello!",
+                starterCode: "",
+                hints: [
+                    "A decorator with arguments needs three nested functions",
+                    "The outer function takes the argument, middle takes the function, inner is the wrapper",
+                    "def repeat(n):\n    def decorator(func):\n        def wrapper(*args, **kwargs):\n            for _ in range(n):\n                func(*args, **kwargs)\n        return wrapper\n    return decorator\n\n@repeat(3)\ndef say_hello():\n    print(\"Hello!\")\n\nsay_hello()"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('def repeat') && c.includes('def decorator') && c.includes('def wrapper') && c.includes('@repeat(3)') && c.includes('def say_hello') && c.includes('Hello!');
+                }
+            },
+            {
+                title: "Generator Expression",
+                task: "Create a generator expression that yields squares of even numbers from 1-10. Convert it to a list and print it.",
+                expected: "[4, 16, 36, 64, 100]",
+                starterCode: "",
+                hints: [
+                    "Generator expressions use parentheses: (expr for x in iterable if condition)",
+                    "Filter for even numbers with x % 2 == 0",
+                    "gen = (x**2 for x in range(1, 11) if x % 2 == 0)\nprint(list(gen))"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('for') && c.includes('in') && c.includes('range') && c.includes('% 2') && (c.includes('**2') || c.includes('* x')) && c.includes('print') && c.includes('list');
+                }
+            },
+            {
+                title: "Custom Iterator",
+                task: "Create a class <code>Counter</code> that implements __iter__ and __next__ to iterate from 1 to a given max value. Use it to print numbers 1 to 3.",
+                expected: "1\n2\n3",
+                starterCode: "",
+                hints: [
+                    "Implement __iter__ (returns self) and __next__ (returns next value or raises StopIteration)",
+                    "Track the current value and max value as instance variables",
+                    "class Counter:\n    def __init__(self, max_val):\n        self.max_val = max_val\n        self.current = 0\n    def __iter__(self):\n        return self\n    def __next__(self):\n        self.current += 1\n        if self.current > self.max_val:\n            raise StopIteration\n        return self.current\n\nfor num in Counter(3):\n    print(num)"
+                ],
+                validation: (code) => {
+                    const c = code.trim();
+                    return c.includes('class Counter') && c.includes('__iter__') && c.includes('__next__') && c.includes('StopIteration') && c.includes('print');
+                }
+            }
+        ]
+    };
+
+    // Achievements data
+    const achievementDefs = [
+        { id: 'first_step', name: 'First Step', desc: 'Complete your first challenge', icon: '🎯', check: (s) => s.totalCompleted >= 1 },
+        { id: 'streak_3', name: 'On Fire', desc: 'Get a 3 challenge streak', icon: '🔥', check: (s) => s.bestStreak >= 3 },
+        { id: 'streak_5', name: 'Unstoppable', desc: 'Get a 5 challenge streak', icon: '💪', check: (s) => s.bestStreak >= 5 },
+        { id: 'beginner_done', name: 'Python Beginner', desc: 'Complete all beginner challenges', icon: '🌱', check: (s) => s.levelsCompleted.beginner },
+        { id: 'intermediate_done', name: 'Python Developer', desc: 'Complete all intermediate challenges', icon: '🚀', check: (s) => s.levelsCompleted.intermediate },
+        { id: 'advanced_done', name: 'Python Master', desc: 'Complete all advanced challenges', icon: '⚡', check: (s) => s.levelsCompleted.advanced },
+        { id: 'no_hints', name: 'Self Reliant', desc: 'Complete 5 challenges without hints', icon: '🧠', check: (s) => s.noHintCompleted >= 5 },
+        { id: 'score_100', name: 'Century', desc: 'Reach a score of 100', icon: '💯', check: (s) => s.score >= 100 },
+        { id: 'score_500', name: 'High Scorer', desc: 'Reach a score of 500', icon: '🏅', check: (s) => s.score >= 500 },
+        { id: 'all_done', name: 'Completionist', desc: 'Complete all challenges', icon: '👑', check: (s) => s.totalCompleted >= 36 }
+    ];
+
+    // Game State
+    let state = {
+        currentLevel: null,
+        currentChallenge: 0,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        totalCompleted: 0,
+        noHintCompleted: 0,
+        hintsUsedThisChallenge: 0,
+        completed: { beginner: [], intermediate: [], advanced: [] },
+        achievements: [],
+        levelsCompleted: { beginner: false, intermediate: false, advanced: false }
+    };
+
+    // Load state from localStorage
+    function loadState() {
+        try {
+            const saved = localStorage.getItem('pyquest_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state = { ...state, ...parsed };
+            }
+        } catch (e) {
+            console.log('Could not load saved state');
+        }
+    }
+
+    // Save state to localStorage
+    function saveState() {
+        try {
+            localStorage.setItem('pyquest_state', JSON.stringify(state));
+        } catch (e) {
+            console.log('Could not save state');
+        }
+    }
+
+    // Initialize
+    function init() {
+        loadState();
+        updateWelcomeScreen();
+        renderAchievements();
+    }
+
+    // Update welcome screen progress
+    function updateWelcomeScreen() {
+        const levels = ['beginner', 'intermediate', 'advanced'];
+        levels.forEach(level => {
+            const total = challenges[level].length;
+            const completed = state.completed[level].length;
+            const pct = (completed / total) * 100;
+            const progressEl = document.getElementById('progress' + level.charAt(0).toUpperCase() + level.slice(1));
+            const textEl = document.getElementById('progressText' + level.charAt(0).toUpperCase() + level.slice(1));
+            if (progressEl) progressEl.style.width = pct + '%';
+            if (textEl) textEl.textContent = completed + ' / ' + total + ' completed';
+        });
+    }
+
+    // Render achievements on welcome screen
+    function renderAchievements() {
+        const grid = document.getElementById('achievementsGrid');
+        grid.innerHTML = '';
+        achievementDefs.forEach(ach => {
+            const unlocked = state.achievements.includes(ach.id);
+            const div = document.createElement('div');
+            div.className = 'achievement ' + (unlocked ? 'unlocked' : 'locked');
+            div.innerHTML = `
+                <div class="ach-icon">${ach.icon}</div>
+                <div class="ach-name">${ach.name}</div>
+                <div class="ach-desc">${ach.desc}</div>
+            `;
+            grid.appendChild(div);
+        });
+    }
+
+    // Start a level
+    function startLevel(level) {
+        state.currentLevel = level;
+        state.currentChallenge = 0;
+        state.hintsUsedThisChallenge = 0;
+
+        // Find first incomplete challenge
+        const levelChallenges = challenges[level];
+        for (let i = 0; i < levelChallenges.length; i++) {
+            if (!state.completed[level].includes(i)) {
+                state.currentChallenge = i;
+                break;
+            }
+        }
+
+        showScreen('challengeScreen');
+        loadChallenge();
+    }
+
+    // Show a specific screen
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    // Go to home screen
+    function goHome() {
+        showScreen('welcomeScreen');
+        updateWelcomeScreen();
+        renderAchievements();
+    }
+
+    // Load current challenge
+    function loadChallenge() {
+        const level = state.currentLevel;
+        const idx = state.currentChallenge;
+        const challenge = challenges[level][idx];
+        const total = challenges[level].length;
+
+        document.getElementById('challengeNumber').textContent = `Challenge ${idx + 1} of ${total}`;
+        document.getElementById('challengeTitle').textContent = challenge.title;
+        document.getElementById('challengeTask').innerHTML = challenge.task;
+        document.getElementById('challengeExpected').textContent = challenge.expected;
+        document.getElementById('codeEditor').value = challenge.starterCode || '';
+
+        // Update progress bar
+        const pct = (state.completed[level].length / total) * 100;
+        document.getElementById('challengeProgress').style.width = pct + '%';
+
+        // Update stats
+        document.getElementById('scoreDisplay').textContent = state.score;
+        document.getElementById('streakDisplay').textContent = state.streak;
+        document.getElementById('completedDisplay').textContent = state.totalCompleted;
+
+        // Update nav buttons
+        document.getElementById('prevBtn').disabled = idx === 0;
+        document.getElementById('nextBtn').disabled = idx === total - 1;
+
+        // Reset hints
+        state.hintsUsedThisChallenge = 0;
+        document.getElementById('hintCount').textContent = '3';
+        document.getElementById('hintsPanel').innerHTML = '';
+        document.getElementById('hintBtn').disabled = false;
+
+        // Reset result
+        const resultPanel = document.getElementById('resultPanel');
+        resultPanel.classList.remove('show', 'success', 'error');
+
+        // Hide challenge selector
+        document.getElementById('challengeSelector').classList.remove('show');
+
+        saveState();
+    }
+
+    // Navigate challenges
+    function nextChallenge() {
+        const total = challenges[state.currentLevel].length;
+        if (state.currentChallenge < total - 1) {
+            state.currentChallenge++;
+            loadChallenge();
+        }
+    }
+
+    function prevChallenge() {
+        if (state.currentChallenge > 0) {
+            state.currentChallenge--;
+            loadChallenge();
+        }
+    }
+
+    // Toggle challenge list
+    function toggleChallengeList() {
+        const selector = document.getElementById('challengeSelector');
+        selector.classList.toggle('show');
+
+        if (selector.classList.contains('show')) {
+            const level = state.currentLevel;
+            const levelChallenges = challenges[level];
+            selector.innerHTML = '';
+
+            levelChallenges.forEach((ch, i) => {
+                const completed = state.completed[level].includes(i);
+                const current = i === state.currentChallenge;
+                const div = document.createElement('div');
+                div.className = 'challenge-selector-item' + (completed ? ' completed' : '') + (current ? ' current' : '');
+                div.innerHTML = `
+                    <div class="check">${completed ? '✓' : ''}</div>
+                    <span>${i + 1}. ${ch.title}</span>
+                `;
+                div.onclick = () => {
+                    state.currentChallenge = i;
+                    loadChallenge();
+                };
+                selector.appendChild(div);
+            });
+        }
+    }
+
+    // Submit answer
+    function submitAnswer() {
+        const code = document.getElementById('codeEditor').value;
+        const level = state.currentLevel;
+        const idx = state.currentChallenge;
+        const challenge = challenges[level][idx];
+
+        if (!code.trim()) {
+            showResult(false, 'Empty Code', 'Please write some code before submitting.');
+            return;
+        }
+
+        const isCorrect = challenge.validation(code);
+
+        if (isCorrect) {
+            handleCorrectAnswer(level, idx);
+        } else {
+            handleWrongAnswer();
+        }
+    }
+
+    // Handle correct answer
+    function handleCorrectAnswer(level, idx) {
+        if (!state.completed[level].includes(idx)) {
+            state.completed[level].push(idx);
+            state.totalCompleted++;
+            state.streak++;
+            if (state.streak > state.bestStreak) {
+                state.bestStreak = state.streak;
+            }
+
+            // Score: base 10, bonus for streak, bonus for no hints
+            let points = 10;
+            if (state.streak > 1) points += state.streak * 2;
+            if (state.hintsUsedThisChallenge === 0) {
+                points += 5;
+                state.noHintCompleted++;
+            }
+            state.score += points;
+
+            // Check if level complete
+            if (state.completed[level].length === challenges[level].length) {
+                state.levelsCompleted[level] = true;
+            }
+
+            showResult(true, 'Correct! +' + points + ' points', 'Great job! Your streak is now ' + state.streak + '.');
+
+            // Check achievements
+            checkAchievements();
+
+            // Check level completion
+            if (state.levelsCompleted[level] && state.completed[level].length === challenges[level].length) {
+                setTimeout(() => showLevelComplete(level), 1500);
+            }
+        } else {
+            showResult(true, 'Already Completed', 'You already completed this challenge. Try the next one!');
+        }
+
+        // Update UI
+        document.getElementById('scoreDisplay').textContent = state.score;
+        document.getElementById('streakDisplay').textContent = state.streak;
+        document.getElementById('completedDisplay').textContent = state.totalCompleted;
+        const pct = (state.completed[level].length / challenges[level].length) * 100;
+        document.getElementById('challengeProgress').style.width = pct + '%';
+
+        saveState();
+    }
+
+    // Handle wrong answer
+    function handleWrongAnswer() {
+        state.streak = 0;
+        document.getElementById('streakDisplay').textContent = '0';
+        showResult(false, 'Not Quite Right', 'Check your code and try again. Use hints if you get stuck!');
+        document.getElementById('codeEditor').parentElement.classList.add('animate-shake');
+        setTimeout(() => {
+            document.getElementById('codeEditor').parentElement.classList.remove('animate-shake');
+        }, 400);
+        saveState();
+    }
+
+    // Show result panel
+    function showResult(success, title, message) {
+        const panel = document.getElementById('resultPanel');
+        panel.className = 'result-panel show ' + (success ? 'success' : 'error');
+        document.getElementById('resultTitle').innerHTML = (success ? '✅ ' : '❌ ') + title;
+        document.getElementById('resultMessage').textContent = message;
+    }
+
+    // Show hint
+    function showHint() {
+        const level = state.currentLevel;
+        const idx = state.currentChallenge;
+        const challenge = challenges[level][idx];
+        const hintIdx = state.hintsUsedThisChallenge;
+
+        if (hintIdx >= 3) return;
+
+        state.hintsUsedThisChallenge++;
+        const remaining = 3 - state.hintsUsedThisChallenge;
+        document.getElementById('hintCount').textContent = remaining;
+
+        if (remaining === 0) {
+            document.getElementById('hintBtn').disabled = true;
+        }
+
+        const hintsPanel = document.getElementById('hintsPanel');
+        const hintDiv = document.createElement('div');
+        hintDiv.className = 'hint-item';
+        hintDiv.innerHTML = `<div class="hint-label">Hint ${state.hintsUsedThisChallenge}:</div>${challenge.hints[hintIdx]}`;
+        hintsPanel.appendChild(hintDiv);
+    }
+
+    // Reset code editor
+    function resetCode() {
+        const level = state.currentLevel;
+        const idx = state.currentChallenge;
+        document.getElementById('codeEditor').value = challenges[level][idx].starterCode || '';
+        document.getElementById('resultPanel').classList.remove('show');
+    }
+
+    // Check achievements
+    function checkAchievements() {
+        achievementDefs.forEach(ach => {
+            if (!state.achievements.includes(ach.id) && ach.check(state)) {
+                state.achievements.push(ach.id);
+                showAchievementToast(ach);
+            }
+        });
+        saveState();
+    }
+
+    // Show achievement toast
+    function showAchievementToast(ach) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast achievement-toast';
+        toast.innerHTML = `
+            <span class="toast-icon">${ach.icon}</span>
+            <div>
+                <strong>Achievement Unlocked!</strong><br>
+                <small>${ach.name}: ${ach.desc}</small>
+            </div>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(100px)';
+            toast.style.transition = 'all 0.3s ease-out';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // Show level complete modal
+    function showLevelComplete(level) {
+        const modal = document.getElementById('modal');
+        const overlay = document.getElementById('modalOverlay');
+        const levelName = level.charAt(0).toUpperCase() + level.slice(1);
+
+        modal.innerHTML = `
+            <h2>🎉 Level Complete!</h2>
+            <p>You completed all ${levelName} challenges!</p>
+            <div class="modal-stats">
+                <div class="modal-stat">
+                    <div class="modal-stat-value">${state.score}</div>
+                    <div class="modal-stat-label">Total Score</div>
+                </div>
+                <div class="modal-stat">
+                    <div class="modal-stat-value">${state.bestStreak}</div>
+                    <div class="modal-stat-label">Best Streak</div>
+                </div>
+                <div class="modal-stat">
+                    <div class="modal-stat-value">${state.totalCompleted}</div>
+                    <div class="modal-stat-label">Completed</div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="closeModal()">Continue</button>
+        `;
+        overlay.classList.add('show');
+    }
+
+    // Close modal
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('show');
+    }
+
+    // Handle tab key in editor
+    document.addEventListener('DOMContentLoaded', () => {
+        const editor = document.getElementById('codeEditor');
+        editor.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = editor.selectionStart;
+                const end = editor.selectionEnd;
+                editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
+                editor.selectionStart = editor.selectionEnd = start + 4;
+            }
+        });
+
+        init();
+    });
+    </script>
+</body>
+</html>
