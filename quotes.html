@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sci-Fi Quote Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a1a;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(10, 60, 120, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(80, 0, 120, 0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(0, 80, 100, 0.2) 0%, transparent 50%);
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.6), transparent),
+                radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.7), transparent),
+                radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.5), transparent),
+                radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.9), transparent),
+                radial-gradient(1px 1px at 15% 85%, rgba(255,255,255,0.4), transparent),
+                radial-gradient(1px 1px at 45% 45%, rgba(255,255,255,0.6), transparent),
+                radial-gradient(1px 1px at 85% 15%, rgba(255,255,255,0.7), transparent),
+                radial-gradient(1.5px 1.5px at 25% 35%, rgba(100,180,255,0.8), transparent),
+                radial-gradient(1.5px 1.5px at 65% 70%, rgba(180,100,255,0.6), transparent);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 90%;
+            max-width: 700px;
+            padding: 3rem 2.5rem;
+            border: 1px solid rgba(0, 200, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(10, 15, 30, 0.85);
+            backdrop-filter: blur(10px);
+            box-shadow:
+                0 0 30px rgba(0, 150, 255, 0.1),
+                inset 0 0 30px rgba(0, 100, 200, 0.05);
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 20%;
+            right: 20%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00c8ff, transparent);
+            border-radius: 2px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.4rem;
+            text-align: center;
+            color: #00c8ff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px rgba(0, 200, 255, 0.5);
+        }
+
+        .source-indicator {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #4a7a9a;
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .source-indicator .dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+
+        .source-indicator .dot.online { background: #00ff88; }
+        .source-indicator .dot.offline { background: #ff4444; }
+
+        .quote-box {
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 3px solid rgba(0, 200, 255, 0.4);
+            transition: opacity 0.4s ease;
+        }
+
+        .quote-box.fade-out {
+            opacity: 0;
+        }
+
+        .quote-text {
+            font-size: 1.4rem;
+            font-weight: 300;
+            color: #e0e8f0;
+            line-height: 1.7;
+            text-align: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .quote-text::before {
+            content: '\201C';
+            color: #00c8ff;
+            font-size: 2rem;
+            vertical-align: -0.2em;
+            margin-right: 0.1em;
+        }
+
+        .quote-text::after {
+            content: '\201D';
+            color: #00c8ff;
+            font-size: 2rem;
+            vertical-align: -0.2em;
+            margin-left: 0.1em;
+        }
+
+        .quote-author {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: #7aa8cc;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .quote-source {
+            font-size: 0.8rem;
+            color: #4a7a9a;
+            margin-top: 0.3rem;
+            font-style: italic;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 0.9rem 2rem;
+            border: 1px solid;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover:not(:disabled)::after {
+            left: 100%;
+        }
+
+        .btn-new {
+            background: rgba(0, 200, 255, 0.1);
+            border-color: #00c8ff;
+            color: #00c8ff;
+        }
+
+        .btn-new:hover:not(:disabled) {
+            background: rgba(0, 200, 255, 0.25);
+            box-shadow: 0 0 20px rgba(0, 200, 255, 0.3);
+        }
+
+        .btn-copy {
+            background: rgba(180, 100, 255, 0.1);
+            border-color: #b464ff;
+            color: #b464ff;
+        }
+
+        .btn-copy:hover:not(:disabled) {
+            background: rgba(180, 100, 255, 0.25);
+            box-shadow: 0 0 20px rgba(180, 100, 255, 0.3);
+        }
+
+        .btn-copy.copied {
+            border-color: #00ff88;
+            color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 200, 255, 0.15);
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .loading .quote-text {
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 2rem 1.5rem;
+            }
+            h1 {
+                font-size: 1.1rem;
+            }
+            .quote-text {
+                font-size: 1.1rem;
+            }
+            .btn {
+                padding: 0.7rem 1.4rem;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-line"></div>
+    <div class="container">
+        <h1>Transmissions from the Void</h1>
+        <div class="source-indicator" id="sourceIndicator">
+            <span class="dot online"></span> Connecting to sources...
+        </div>
+        <div class="quote-box" id="quoteBox">
+            <p class="quote-text" id="quoteText">Establishing uplink...</p>
+            <p class="quote-author" id="quoteAuthor"></p>
+            <p class="quote-source" id="quoteSource"></p>
+        </div>
+        <div class="buttons">
+            <button class="btn btn-new" id="newBtn" onclick="getNewQuote()">New Quote</button>
+            <button class="btn btn-copy" id="copyBtn" onclick="copyQuote()">Copy</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // MULTI-SOURCE QUOTE ENGINE
+        // Pulls from multiple free APIs — no auth keys required.
+        // Falls back to a local sci-fi corpus if all APIs are down.
+        // ============================================================
+
+        const state = {
+            isLoading: false,
+            currentQuote: null,
+            apiStatus: 'connecting', // 'online' | 'offline' | 'connecting'
+            sourceRotation: 0
+        };
+
+        // --- API SOURCES ---
+        // Each source has a fetch function that returns { text, author, source? }
+
+        const sources = [
+            {
+                name: 'Quotable',
+                fetch: async () => {
+                    const tags = ['technology', 'science', 'film', 'future', 'wisdom', 'philosophy'];
+                    const tag = tags[Math.floor(Math.random() * tags.length)];
+                    const res = await fetch(`https://api.quotable.io/random?tags=${tag}`, { signal: AbortSignal.timeout(5000) });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    return { text: data.content, author: data.author, source: '' };
+                }
+            },
+            {
+                name: 'Quotable (general)',
+                fetch: async () => {
+                    const res = await fetch('https://api.quotable.io/random', { signal: AbortSignal.timeout(5000) });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    return { text: data.content, author: data.author, source: '' };
+                }
+            },
+            {
+                name: 'DummyJSON',
+                fetch: async () => {
+                    const res = await fetch('https://dummyjson.com/quotes/random', { signal: AbortSignal.timeout(5000) });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    return { text: data.quote, author: data.author, source: '' };
+                }
+            },
+            {
+                name: 'QuoteSlate',
+                fetch: async () => {
+                    const res = await fetch('https://quoteslate.vercel.app/api/quotes/random', { signal: AbortSignal.timeout(5000) });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    return { text: data.quote, author: data.author, source: '' };
+                }
+            },
+            {
+                name: 'QuoteGarden',
+                fetch: async () => {
+                    const genres = ['science', 'movies', 'computers', 'technology', 'imagination', 'knowledge', 'intelligence'];
+                    const genre = genres[Math.floor(Math.random() * genres.length)];
+                    const res = await fetch(`https://quote-garden.onrender.com/api/v3/quotes/random?genre=${genre}`, { signal: AbortSignal.timeout(8000) });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (data.data && data.data.length > 0) {
+                        return { text: data.data[0].quoteText, author: data.data[0].quoteAuthor, source: data.data[0].quoteGenre };
+                    }
+                    throw new Error('No data');
+                }
+            }
+        ];
+
+        // --- LOCAL FALLBACK (sci-fi only) ---
+        const fallbackQuotes = [
+            { text: "The cosmos is within us. We are made of star-stuff. We are a way for the universe to know itself.", author: "Carl Sagan", source: "Cosmos" },
+            { text: "Any sufficiently advanced technology is indistinguishable from magic.", author: "Arthur C. Clarke", source: "Profiles of the Future" },
+            { text: "The sky above the port was the color of television, tuned to a dead channel.", author: "William Gibson", source: "Neuromancer" },
+            { text: "I've seen things you people wouldn't believe. Attack ships on fire off the shoulder of Orion.", author: "Roy Batty", source: "Blade Runner" },
+            { text: "In the beginning the Universe was created. This has made a lot of people very angry and been widely regarded as a bad move.", author: "Douglas Adams", source: "The Restaurant at the End of the Universe" },
+            { text: "The spice must flow.", author: "Frank Herbert", source: "Dune" },
+            { text: "Space is big. You just won't believe how vastly, hugely, mind-bogglingly big it is.", author: "Douglas Adams", source: "The Hitchhiker's Guide to the Galaxy" },
+            { text: "The future is already here — it's just not very evenly distributed.", author: "William Gibson", source: "" },
+            { text: "I must not fear. Fear is the mind-killer. Fear is the little-death that brings total obliteration.", author: "Frank Herbert", source: "Dune" },
+            { text: "Do. Or do not. There is no try.", author: "Yoda", source: "The Empire Strikes Back" },
+            { text: "All those moments will be lost in time, like tears in rain.", author: "Roy Batty", source: "Blade Runner" },
+            { text: "Reality is that which, when you stop believing in it, doesn't go away.", author: "Philip K. Dick", source: "" },
+            { text: "Live long and prosper.", author: "Spock", source: "Star Trek" },
+            { text: "In space, no one can hear you scream.", author: "Tagline", source: "Alien" },
+            { text: "Open the pod bay doors, HAL.", author: "Dave Bowman", source: "2001: A Space Odyssey" },
+            { text: "I am putting myself to the fullest possible use, which is all I think that any conscious entity can ever hope to do.", author: "HAL 9000", source: "2001: A Space Odyssey" },
+            { text: "Two possibilities exist: either we are alone in the universe or we are not. Both are equally terrifying.", author: "Arthur C. Clarke", source: "" },
+            { text: "The Earth is the cradle of humanity, but mankind cannot stay in the cradle forever.", author: "Konstantin Tsiolkovsky", source: "" },
+            { text: "So long, and thanks for all the fish.", author: "Dolphins", source: "The Hitchhiker's Guide to the Galaxy" },
+            { text: "I find your lack of faith disturbing.", author: "Darth Vader", source: "Star Wars" },
+            { text: "Resistance is futile.", author: "The Borg", source: "Star Trek: The Next Generation" },
+            { text: "Time is an illusion. Lunchtime doubly so.", author: "Douglas Adams", source: "The Hitchhiker's Guide to the Galaxy" },
+            { text: "The universe is under no obligation to make sense to you.", author: "Neil deGrasse Tyson", source: "" },
+            { text: "There is no gene for the human spirit.", author: "Vincent Freeman", source: "Gattaca" },
+            { text: "It is by will alone I set my mind in motion.", author: "Mentat Mantra", source: "Dune" },
+            { text: "Somewhere, something incredible is waiting to be known.", author: "Carl Sagan", source: "" },
+            { text: "The ships hung in the sky in much the same way that bricks don't.", author: "Douglas Adams", source: "The Hitchhiker's Guide to the Galaxy" },
+            { text: "The answer to the ultimate question of life, the universe, and everything is 42.", author: "Deep Thought", source: "The Hitchhiker's Guide to the Galaxy" },
+            { text: "We're all stories in the end. Just make it a good one.", author: "The Doctor", source: "Doctor Who" },
+            { text: "Man is the best computer we can put aboard a spacecraft, and the only one that can be mass produced with unskilled labor.", author: "Wernher von Braun", source: "" }
+        ];
+
+        let lastFallbackIndex = -1;
+
+        function getRandomFallback() {
+            let index;
+            do {
+                index = Math.floor(Math.random() * fallbackQuotes.length);
+            } while (index === lastFallbackIndex && fallbackQuotes.length > 1);
+            lastFallbackIndex = index;
+            return fallbackQuotes[index];
+        }
+
+        // --- FETCH ENGINE ---
+        // Rotates through sources. If one fails, tries the next. Falls back to local.
+
+        async function fetchQuoteFromWeb() {
+            const startIdx = state.sourceRotation;
+            const total = sources.length;
+
+            for (let i = 0; i < total; i++) {
+                const idx = (startIdx + i) % total;
+                const source = sources[idx];
+                try {
+                    const quote = await source.fetch();
+                    state.sourceRotation = (idx + 1) % total;
+                    state.apiStatus = 'online';
+                    updateSourceIndicator(source.name);
+                    return quote;
+                } catch (err) {
+                    // Try next source
+                    continue;
+                }
+            }
+
+            // All APIs failed — use fallback
+            state.apiStatus = 'offline';
+            updateSourceIndicator('Local Archive');
+            return getRandomFallback();
+        }
+
+        // --- UI ---
+
+        function updateSourceIndicator(sourceName) {
+            const el = document.getElementById('sourceIndicator');
+            const isOnline = state.apiStatus === 'online';
+            el.innerHTML = `<span class="dot ${isOnline ? 'online' : 'offline'}"></span> Source: ${sourceName}`;
+        }
+
+        async function getNewQuote() {
+            if (state.isLoading) return;
+            state.isLoading = true;
+
+            const box = document.getElementById('quoteBox');
+            const btn = document.getElementById('newBtn');
+            btn.disabled = true;
+            box.classList.add('fade-out');
+            box.classList.add('loading');
+
+            // Small delay for fade-out animation
+            await new Promise(r => setTimeout(r, 400));
+
+            try {
+                const quote = await fetchQuoteFromWeb();
+                state.currentQuote = quote;
+
+                document.getElementById('quoteText').textContent = quote.text;
+                document.getElementById('quoteAuthor').textContent = '— ' + quote.author;
+                document.getElementById('quoteSource').textContent = quote.source || '';
+            } catch (err) {
+                // Absolute last resort
+                const fb = getRandomFallback();
+                state.currentQuote = fb;
+                document.getElementById('quoteText').textContent = fb.text;
+                document.getElementById('quoteAuthor').textContent = '— ' + fb.author;
+                document.getElementById('quoteSource').textContent = fb.source || '';
+                state.apiStatus = 'offline';
+                updateSourceIndicator('Local Archive');
+            }
+
+            box.classList.remove('fade-out');
+            box.classList.remove('loading');
+            btn.disabled = false;
+            state.isLoading = false;
+
+            // Reset copy button
+            const copyBtn = document.getElementById('copyBtn');
+            copyBtn.textContent = 'Copy';
+            copyBtn.classList.remove('copied');
+        }
+
+        function copyQuote() {
+            if (!state.currentQuote) return;
+
+            const { text, author, source } = state.currentQuote;
+            let clipboard = `"${text}" — ${author}`;
+            if (source) clipboard += ` (${source})`;
+
+            navigator.clipboard.writeText(clipboard).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // --- INIT ---
+        getNewQuote();
+    </script>
+</body>
+</html>
