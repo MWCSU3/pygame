@@ -1,0 +1,48 @@
+# Persona Stream — Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# Core
+numpy>=1.24.0
+opencv-python>=4.8.0
+Pillow>=10.0.0
+
+# Face detection & processing
+onnxruntime-gpu>=1.16.0        # GPU inference for face swap models
+insightface>=0.7.3             # Face analysis
+mediapipe>=0.10.0              # Backup face/body tracking
+
+# Voice transformation
+librosa>=0.10.0                # Audio analysis
+soundfile>=0.12.0              # Audio I/O
+sounddevice>=0.4.6             # Real-time audio capture/playback
+pyaudio>=0.2.13               # Audio stream handling
+scipy>=1.11.0                  # Signal processing
+torch>=2.1.0                   # PyTorch for RVC inference
+torchaudio>=2.1.0              # Audio processing with PyTorch
+fairseq>=0.12.0                # For RVC feature extraction
+faiss-cpu>=1.7.4               # Vector similarity for RVC
+
+# Virtual camera output
+pyvirtualcam>=0.10.0           # Write frames to virtual camera
+
+# OBS integration
+obsws-python>=1.6.0            # OBS WebSocket control
+
+# Streaming
+python-rtmpstream>=0.1.0       # Direct RTMP output (fallback)
+
+# Configuration
+pyyaml>=6.0                    # YAML config parsing
+python-dotenv>=1.0.0           # .env file loading
+
+# Process management
+psutil>=5.9.0                  # Process monitoring
+watchdog>=3.0.0                # File system monitoring
+
+# Logging & monitoring
+rich>=13.0.0                   # Pretty terminal output
+loguru>=0.7.0                  # Structured logging
+
+# Web control panel
+fastapi>=0.104.0               # REST API framework for web panel
+uvicorn>=0.24.0                # ASGI server for FastAPI

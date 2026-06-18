@@ -1,0 +1,41 @@
+# Environment & secrets
+config/stream-keys.env
+.env
+*.env.local
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Third-party repos (installed by setup)
+third-party/
+
+# Models (large binary files)
+models/
+*.onnx
+*.pth
+*.pt
+*.bin
+
+# Logs & recordings
+logs/
+recordings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Persona data (may contain personal images)
+personas/active/
+personas/presets/*/face.*
+personas/presets/*/voice.*

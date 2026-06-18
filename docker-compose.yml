@@ -1,0 +1,57 @@
+# Persona Stream — Docker Compose Configuration
+# ===============================================
+# Usage:
+#   docker-compose up -d          # Start all services
+#   docker-compose logs -f        # View logs
+#   docker-compose down           # Stop all services
+#
+# Prerequisites:
+#   - NVIDIA Container Toolkit installed
+#   - Stream keys configured in config/stream-keys.env
+
+version: "3.8"
+
+services:
+  persona-stream:
+    build: .
+    image: persona-stream:latest
+    container_name: persona-stream
+    runtime: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    ports:
+      - "8080:8080"   # Web control panel
+      - "1935:1935"   # RTMP relay endpoint
+    devices:
+      - /dev/video0:/dev/video0   # Webcam passthrough
+    volumes:
+      - ./config:/app/config             # Configuration files
+      - ./personas:/app/personas         # Persona assets (face images, voice models)
+      - ./logs:/app/logs                 # Log output
+      - ./models:/app/models             # AI model weights
+      - /tmp/.X11-unix:/tmp/.X11-unix    # X11 forwarding (for GUI if needed)
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+      - PULSE_SERVER=unix:/run/pulse/pulse-socket
+      - DISPLAY=${DISPLAY:-:0}
+    env_file:
+      - config/stream-keys.env
+    restart: unless-stopped
+
+  nginx-rtmp:
+    image: tiangolo/nginx-rtmp:latest
+    container_name: persona-rtmp-relay
+    ports:
+      - "1936:1935"   # RTMP input (offset to avoid conflict with main service)
+      - "8081:8080"   # RTMP stats page
+    volumes:
+      - ./config/nginx-rtmp.conf:/etc/nginx/nginx.conf:ro
+    restart: unless-stopped
+    profiles:
+      - rtmp-relay

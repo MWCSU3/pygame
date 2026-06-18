@@ -1,0 +1,99 @@
+# ============================================================================
+# Face Swap Engine Configuration
+# ============================================================================
+# Controls the Deep-Live-Cam based face replacement pipeline.
+# Adjust these settings based on your GPU capability and quality needs.
+
+engine:
+  # Backend: "cuda" (NVIDIA), "coreml" (macOS), "cpu" (fallback)
+  execution_provider: "cuda"
+  
+  # Number of GPU threads (increase if you have VRAM headroom)
+  execution_threads: 4
+
+input:
+  # Camera device index or path
+  # Linux: /dev/video0, Windows: 0 (index)
+  camera_device: "/dev/video0"
+  
+  # Input resolution (lower = faster, higher = better quality)
+  width: 1280
+  height: 720
+  fps: 30
+
+output:
+  # Virtual camera device for output
+  # Linux: /dev/video10 (v4l2loopback), Windows: "OBS Virtual Camera"
+  virtual_camera: "/dev/video10"
+  
+  # Output resolution (can differ from input for performance)
+  width: 1280
+  height: 720
+  fps: 30
+
+face_swap:
+  # Path to the target face image
+  source_face: "personas/active/face.jpg"
+  
+  # Model paths
+  swap_model: "models/face-swap/inswapper_128.onnx"
+  enhancer_model: "models/face-swap/GFPGANv1.4.onnx"
+  
+  # Face enhancer: "gfpgan", "codeformer", "none"
+  # gfpgan = better performance, codeformer = better quality
+  face_enhancer: "gfpgan"
+  
+  # Face enhancer blend (0.0 = no enhancement, 1.0 = full enhancement)
+  enhancer_blend: 0.8
+  
+  # Detection confidence threshold (lower = more sensitive, may get false positives)
+  detection_threshold: 0.5
+  
+  # Only swap the largest detected face (true) or all faces (false)
+  single_face_mode: true
+  
+  # Face alignment quality: "fast", "balanced", "quality"
+  alignment_mode: "balanced"
+
+performance:
+  # Frame skip: process every Nth frame (1 = every frame, 2 = every other, etc.)
+  # Skipped frames use the previous swap result with motion interpolation
+  frame_skip: 1
+  
+  # Enable temporal smoothing to reduce flickering between frames
+  temporal_smoothing: true
+  temporal_smoothing_factor: 0.85
+  
+  # Maximum face detection interval (ms) — how often to re-detect face position
+  # Lower = more responsive to head movement, higher = less CPU usage
+  detection_interval_ms: 100
+  
+  # Pre-allocate GPU memory (MB) — set to 0 for dynamic allocation
+  gpu_memory_limit_mb: 0
+  
+  # Enable TensorRT optimization (requires TensorRT installed)
+  use_tensorrt: false
+
+color_correction:
+  # Match skin tone of swapped face to lighting conditions
+  enabled: true
+  
+  # Method: "histogram", "mean_std", "lab_transfer"
+  method: "lab_transfer"
+  
+  # Blending at face boundary to avoid seams
+  boundary_blur_radius: 15
+  boundary_feather: 0.3
+
+debug:
+  # Show FPS counter on output
+  show_fps: false
+  
+  # Show face detection bounding box
+  show_detection: false
+  
+  # Save processing metrics to logs/
+  log_performance: true
+  
+  # Mirror output horizontally (selfie mode)
+  mirror_output: false

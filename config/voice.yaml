@@ -1,0 +1,111 @@
+# ============================================================================
+# Voice Transformation Configuration
+# ============================================================================
+# Controls the real-time voice conversion pipeline.
+# Supports RVC (AI voice cloning) and basic pitch/formant shifting.
+
+engine:
+  # Voice transformation backend:
+  # "rvc"       — AI voice cloning (best quality, needs trained model + GPU)
+  # "pitch"     — Simple pitch/formant shift (lightweight, no model needed)
+  # "voicemod"  — External Voicemod integration (Windows only)
+  # "none"      — Pass-through (no voice change)
+  backend: "rvc"
+  
+  # Device for inference: "cuda", "cpu"
+  device: "cuda"
+
+audio_input:
+  # Input device name or index
+  # Use "default" for system default, or specify device name
+  # Run: python -c "import sounddevice; print(sounddevice.query_devices())"
+  device: "default"
+  
+  # Sample rate (Hz) — 44100 or 48000 recommended
+  sample_rate: 48000
+  
+  # Audio channels (1 = mono, recommended for voice)
+  channels: 1
+  
+  # Buffer size (samples) — smaller = lower latency, higher = more stable
+  # 512 @ 48kHz ≈ 10.7ms, 1024 @ 48kHz ≈ 21.3ms
+  buffer_size: 1024
+
+audio_output:
+  # Output sink for transformed voice
+  # Linux: "PersonaVoice" (PulseAudio null sink created by setup)
+  # Windows: "CABLE Input (VB-Audio Virtual Cable)"
+  device: "PersonaVoice"
+  
+  sample_rate: 48000
+  channels: 1
+
+rvc:
+  # Path to trained voice model (.pth file)
+  model_path: "personas/active/voice.pth"
+  
+  # Index file for retrieval (optional, improves quality)
+  index_path: "personas/active/voice.index"
+  
+  # Index influence ratio (0.0–1.0) — how much the index affects output
+  index_ratio: 0.75
+  
+  # Pitch shift in semitones (-12 to +12)
+  # Use this to match the target voice's natural pitch range
+  pitch_shift: 0
+  
+  # F0 extraction method: "crepe", "rmvpe", "harvest", "dio"
+  # rmvpe = best balance of quality and speed for real-time
+  f0_method: "rmvpe"
+  
+  # Filter radius (smoothing of pitch curve, 0-7)
+  filter_radius: 3
+  
+  # Resample rate (0 = auto, or specify target rate)
+  resample_rate: 0
+  
+  # Volume envelope mix (0.0–1.0) — preserves original dynamics
+  rms_mix_rate: 0.25
+  
+  # Protection for consonants (0.0–0.5) — prevents artifacts on plosives
+  protect: 0.33
+
+pitch_shift:
+  # Used when engine.backend = "pitch"
+  # Semitones to shift (-12 to +12)
+  semitones: -4
+  
+  # Formant shift ratio (0.5–2.0, 1.0 = no change)
+  # < 1.0 = deeper/larger vocal tract, > 1.0 = higher/smaller
+  formant_ratio: 0.85
+
+noise_gate:
+  # Suppress background noise when not speaking
+  enabled: true
+  
+  # Threshold in dB below which audio is muted
+  threshold_db: -40
+  
+  # Attack time (ms) — how fast the gate opens
+  attack_ms: 5
+  
+  # Release time (ms) — how fast the gate closes after silence
+  release_ms: 150
+
+latency:
+  # Total target latency budget (ms)
+  # RVC typically adds 50-150ms, set this to control buffering
+  target_ms: 100
+  
+  # Processing chunk size (ms) — larger = better quality, more latency
+  chunk_ms: 40
+  
+  # Extra lookahead buffer (ms) — helps with pitch detection
+  lookahead_ms: 20
+
+monitoring:
+  # Play transformed audio locally for self-monitoring
+  # (Use headphones to avoid feedback!)
+  local_monitor: false
+  local_monitor_device: "default"
+  local_monitor_volume: 0.3

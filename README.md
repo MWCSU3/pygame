@@ -1,80 +1,242 @@
-# PyQuest
+# Persona Stream — Real-Time Virtual Identity Streaming System
 
-> Master Python through interactive coding challenges — right in your browser.
+Transform your appearance and voice in real-time for live streaming on Twitch, TikTok, YouTube, and more. Your audience sees and hears your new persona as if they were a real person — not you.
 
-## What It Is
+## Architecture Overview
 
-PyQuest is a browser-based game that teaches Python programming through hands-on coding challenges. No setup, no installs, no dependencies — just open and learn.
-
-## Features
-
-- **3 Difficulty Levels**: Beginner, Intermediate, and Advanced
-- **36 Total Challenges**: 12 challenges per level covering core Python concepts
-- **Interactive Code Editor**: Write and test Python code directly in the browser
-- **Instant Feedback**: Get hints and see results immediately
-- **Progress Tracking**: Your progress is saved locally (localStorage)
-- **Achievements System**: Unlock badges as you progress
-- **Streak Counter**: Stay motivated with your solving streak
-- **No Dependencies**: Runs entirely in the browser with zero setup
-
-## How to Play
-
-Simply open `index.html` in any modern web browser:
-
-```bash
-# macOS
-open index.html
-
-# Linux
-xdg-open index.html
-
-# Windows
-start index.html
-
-# Or just drag the file into your browser
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         PERSONA STREAM PIPELINE                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────┐    ┌───────────────────┐    ┌──────────────────┐              │
+│  │ Webcam   │───▶│  Face Swap Engine  │───▶│  Virtual Camera  │──┐           │
+│  │ (You)    │    │  (Deep-Live-Cam)   │    │  (v4l2loopback)  │  │           │
+│  └──────────┘    └───────────────────┘    └──────────────────┘  │           │
+│                                                                   ▼           │
+│  ┌──────────┐    ┌───────────────────┐    ┌──────────────────┐ ┌─────────┐ │
+│  │   Mic    │───▶│  Voice Transform   │───▶│  Virtual Audio   │▶│  OBS    │ │
+│  │ (You)    │    │  (RVC/Voicemod)    │    │  (PulseAudio)    │ │ Studio  │ │
+│  └──────────┘    └───────────────────┘    └──────────────────┘ └────┬────┘ │
+│                                                                       │      │
+│                          ┌────────────────────────────────────────────┘      │
+│                          ▼                                                    │
+│              ┌───────────────────────┐                                       │
+│              │   Multi-Platform Out   │                                       │
+│              ├───────────────────────┤                                       │
+│              │  • Twitch  (RTMP)     │                                       │
+│              │  • TikTok  (RTMP)     │                                       │
+│              │  • YouTube (RTMP)     │                                       │
+│              │  • Kick    (RTMP)     │                                       │
+│              └───────────────────────┘                                       │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Topics Covered
+## How It Works
 
-### Beginner
-Variables, print statements, arithmetic, string concatenation, user input, conditionals (if/else), for loops, while loops, lists, functions, f-strings, list operations
+1. **Face Swap Engine** — Uses [Deep-Live-Cam](https://github.com/hacksider/Deep-Live-Cam) to replace your face with a target persona in real-time. Only needs a single reference photo. Runs on GPU with ~30fps at 720p.
 
-### Intermediate
-List comprehensions, dictionaries, try/except error handling, classes, inheritance, lambda functions, map, filter, decorators, dictionary comprehensions, multiple exception handling, string methods
+2. **Voice Transformation** — Uses [RVC (Retrieval-based Voice Conversion)](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI) for AI voice cloning, or [Voicemod](https://www.voicemod.net/) for simpler preset-based changes. Latency: 50-150ms.
 
-### Advanced
-Generators, context managers, async/await, singleton pattern, binary search, stack data structure, recursion (Fibonacci), regular expressions, type hints, decorators with arguments, generator expressions, custom iterators
+3. **Virtual Camera/Audio** — Routes the transformed video through a virtual camera (v4l2loopback on Linux, OBS Virtual Camera on Windows) and transformed audio through virtual audio devices.
 
-## Scoring
+4. **OBS Studio** — Composites everything together, adds overlays/scenes, and streams to multiple platforms simultaneously via RTMP.
 
-| Action | Points |
-|--------|--------|
-| Correct answer | +10 |
-| Streak bonus | +2 per streak level |
-| No hints bonus | +5 |
+5. **Multi-Platform Output** — Streams to Twitch, TikTok, YouTube, Kick simultaneously using either OBS multi-output plugin or a restreaming service.
 
-## Achievements
+## System Requirements
 
-| Badge | Requirement |
-|-------|-------------|
-| First Step | Complete your first challenge |
-| Unstoppable | Get a 5 challenge streak |
-| Python Beginner | Complete all beginner challenges |
-| Python Developer | Complete all intermediate challenges |
-| Python Master | Complete all advanced challenges |
-| Self Reliant | Complete 5 challenges without hints |
-| Century | Reach a score of 100 |
-| High Scorer | Reach a score of 500 |
-| Completionist | Complete all 36 challenges |
+| Component | Minimum | Recommended |
+|-----------|---------|-------------|
+| GPU | NVIDIA RTX 3060 (8GB VRAM) | NVIDIA RTX 4070+ (12GB VRAM) |
+| CPU | Intel i7-10700 / Ryzen 7 3700X | Intel i9-12900K / Ryzen 9 5900X |
+| RAM | 16 GB | 32 GB |
+| OS | Windows 10/11 or Ubuntu 22.04+ | Windows 11 or Ubuntu 24.04 |
+| Internet | 20 Mbps upload | 50+ Mbps upload |
+| Webcam | 720p 30fps | 1080p 60fps |
+| Microphone | Any USB mic | Condenser mic with audio interface |
 
-## Tech
+## Quick Start
 
-- Pure HTML/CSS/JavaScript (single file)
-- No build step, no frameworks, no server
-- Dark theme with smooth animations
-- Responsive design (works on mobile)
-- Progress saved to localStorage
+```bash
+# 1. Clone this repo
+git clone <this-repo>
+cd persona-stream
+
+# 2. Run the setup script (installs all dependencies)
+./scripts/setup.sh
+
+# 3. Place your target persona photo
+cp /path/to/persona-face.jpg ./personas/active/face.jpg
+
+# 4. (Optional) Place your target voice model
+cp /path/to/voice-model.pth ./personas/active/voice.pth
+
+# 5. Configure your stream keys
+cp config/stream-keys.example.env config/stream-keys.env
+# Edit config/stream-keys.env with your platform keys
+
+# 6. Run pre-stream validation
+python scripts/preflight.py
+
+# 7. Launch everything
+./launch.sh
+# Or on Windows:
+python scripts/launch.py
+
+# 8. (Optional) Launch with web control panel
+python scripts/orchestrator.py --web-panel
+# Open http://localhost:8080 in your browser
+```
+
+## Docker Deployment
+
+Run the full pipeline in a container with GPU passthrough:
+
+```bash
+# 1. Configure your stream keys
+cp config/stream-keys.example.env config/stream-keys.env
+# Edit config/stream-keys.env with your platform keys
+
+# 2. Build and run with Docker Compose
+docker-compose up -d
+
+# 3. Access the web control panel
+open http://localhost:8080
+
+# 4. View logs
+docker-compose logs -f
+
+# 5. Stop everything
+docker-compose down
+```
+
+### Docker Prerequisites
+
+- NVIDIA GPU with drivers installed
+- [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html)
+- Docker and Docker Compose
+
+### Docker Volumes
+
+The compose file mounts these directories for easy customization:
+- `./config/` - Configuration files (editable without rebuild)
+- `./personas/` - Persona assets (face images, voice models)
+- `./logs/` - Log output
+- `./models/` - AI model weights
+
+### Optional RTMP Relay
+
+To use the nginx-based RTMP relay for advanced routing:
+
+```bash
+docker-compose --profile rtmp-relay up -d
+```
+
+## Web Control Panel
+
+The web panel provides a browser-based interface for managing your stream in real-time.
+
+```bash
+# Launch with the orchestrator
+python scripts/orchestrator.py --web-panel
+
+# Or run standalone
+python scripts/web_panel.py --port 8080
+```
+
+Open **http://localhost:8080** to access the panel. Features include:
+
+- **Status Dashboard** - Live component health (FPS, latency, connection state)
+- **Persona Selector** - Switch personas mid-stream from presets
+- **Audio Controls** - Adjust pitch shift, formant, and noise gate in real-time
+- **Stream Controls** - Start/stop individual platforms (Twitch, YouTube, TikTok, Kick)
+- **Log Viewer** - Scrolling tail of recent pipeline logs
+
+### Mid-Stream Persona Switching
+
+Switch personas without stopping the stream:
+
+```bash
+# List available presets
+python scripts/persona_swap.py --list
+
+# Swap to a named preset
+python scripts/persona_swap.py --name <preset>
+
+# Or swap individual files
+python scripts/persona_swap.py --face /path/to/new-face.jpg --voice /path/to/new-voice.pth
+```
+
+## Project Structure
+
+```
+persona-stream/
+├── README.md                    # This file
+├── Dockerfile                   # GPU-accelerated container build
+├── docker-compose.yml           # Multi-service deployment config
+├── launch.sh                    # One-click launcher
+├── requirements.txt             # Python dependencies
+├── scripts/
+│   ├── setup.sh                 # Full dependency installer
+│   ├── setup-windows.ps1        # Windows setup script
+│   ├── launch.py                # Cross-platform launcher
+│   ├── face_swap.py             # Face swap pipeline controller
+│   ├── voice_transform.py       # Voice transformation pipeline
+│   ├── orchestrator.py          # Master orchestrator
+│   ├── persona_swap.py          # Hot-swap persona utility
+│   ├── preflight.py             # Pre-stream validation checks
+│   ├── web_panel.py             # Web control panel (FastAPI)
+│   └── web/
+│       └── index.html           # Control panel frontend
+├── config/
+│   ├── obs-scenes.json          # OBS scene collection
+│   ├── stream-keys.example.env  # Template for stream keys
+│   ├── face-swap.yaml           # Face swap engine config
+│   ├── voice.yaml               # Voice transformation config
+│   ├── audio-routing.yaml       # Virtual audio device routing
+│   └── multistream.yaml         # Multi-platform output config
+├── personas/
+│   ├── active/                  # Currently active persona
+│   │   ├── face.jpg             # Target face reference photo
+│   │   └── voice.pth            # Target voice model (RVC)
+│   └── presets/                 # Saved persona presets
+│       └── example/
+├── docs/
+│   ├── TROUBLESHOOTING.md       # Common issues & fixes
+│   ├── PERFORMANCE.md           # Performance tuning guide
+│   ├── PLATFORMS.md             # Platform-specific setup
+│   └── VOICE-TRAINING.md       # How to train custom voice models
+└── logs/                        # Runtime log output
+```
+
+## Supported Approaches
+
+### Option A: Realistic Face Swap (Recommended for "real person" look)
+- **Deep-Live-Cam** — Single-photo face swap, very convincing at 720p
+- Best for: Looking like a completely different real human
+- Latency: ~33ms per frame (30fps)
+
+### Option B: Stylized 3D Avatar
+- **VSeeFace + VRM model** — Anime/stylized 3D avatar driven by face tracking
+- Best for: VTuber-style streaming
+- Latency: <16ms (60fps)
+
+### Option C: Hybrid (AI-Enhanced Avatar)
+- **StreamAvatar / DigiME** — AI-driven photorealistic avatar from reference
+- Best for: Consistent persona without needing your face geometry to match
+- Latency: Variable, requires powerful GPU
+
+## Legal & Ethical Notice
+
+⚠️ **Important**: This system is designed for creating *original fictional personas* for entertainment. Do NOT use it to impersonate real people without their explicit consent. Many jurisdictions have laws against identity fraud and non-consensual deepfakes. Always:
+
+- Use original or AI-generated face references (e.g., from [thispersondoesnotexist.com](https://thispersondoesnotexist.com))
+- Disclose to your audience that you're using a virtual persona (check platform ToS)
+- Comply with platform-specific rules about synthetic media
+- Never use this technology to deceive, defraud, or harm others
 
 ## License
 
-MIT
+MIT — Use responsibly.

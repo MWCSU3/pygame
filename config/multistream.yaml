@@ -1,0 +1,118 @@
+# ============================================================================
+# Multi-Platform Streaming Configuration
+# ============================================================================
+# Defines how the stream is distributed to multiple platforms simultaneously.
+
+# Method for multi-platform output:
+# "obs_multi_output"  — Use OBS Multiple Output plugin (recommended, simplest)
+# "nginx_rtmp"        — Local NGINX RTMP relay (more control, self-hosted)
+# "restream"          — Restream.io cloud service (easiest, $16/mo)
+# "ffmpeg_relay"      — FFmpeg-based local RTMP splitter
+method: "ffmpeg_relay"
+
+# Stream encoding settings (shared across all outputs)
+encoding:
+  video:
+    codec: "h264"
+    encoder: "nvenc"        # "nvenc" (NVIDIA), "qsv" (Intel), "x264" (CPU)
+    bitrate_kbps: 6000
+    max_bitrate_kbps: 7500
+    buffer_size_kbps: 12000
+    keyframe_interval: 2
+    preset: "quality"       # nvenc: "quality", "balanced", "speed"
+    profile: "high"
+    resolution: "1920x1080"
+    fps: 30
+  
+  audio:
+    codec: "aac"
+    bitrate_kbps: 160
+    sample_rate: 48000
+    channels: 2
+
+# Platform-specific configurations
+platforms:
+  twitch:
+    enabled: true
+    priority: 1             # Primary platform
+    # Override encoding for Twitch-specific requirements
+    encoding_override:
+      video:
+        bitrate_kbps: 6000  # Twitch max for non-partners
+        keyframe_interval: 2
+    # Twitch-specific settings
+    low_latency: true
+
+  tiktok:
+    enabled: true
+    priority: 2
+    encoding_override:
+      video:
+        # TikTok LIVE prefers vertical but accepts landscape
+        resolution: "1920x1080"
+        bitrate_kbps: 4000
+    notes: "Requires 1000+ followers for LIVE access"
+
+  youtube:
+    enabled: false          # Disabled by default
+    priority: 3
+    encoding_override:
+      video:
+        bitrate_kbps: 8000  # YouTube supports higher bitrates
+        keyframe_interval: 2
+    # YouTube-specific
+    stream_type: "stream"   # "stream" or "event" (scheduled)
+
+  kick:
+    enabled: false
+    priority: 4
+    encoding_override:
+      video:
+        bitrate_kbps: 6000
+
+# FFmpeg relay configuration (when method = "ffmpeg_relay")
+ffmpeg_relay:
+  # Local RTMP endpoint that OBS streams to
+  local_endpoint: "rtmp://127.0.0.1:1935/live/stream"
+  
+  # Health check interval (seconds)
+  health_check_interval: 30
+  
+  # Restart failed outputs automatically
+  auto_restart: true
+  auto_restart_delay_sec: 5
+  max_restart_attempts: 3
+  
+  # Log FFmpeg output
+  log_output: true
+  log_path: "logs/ffmpeg-relay.log"
+
+# NGINX RTMP configuration (when method = "nginx_rtmp")
+nginx_rtmp:
+  config_path: "/etc/nginx/nginx.conf"
+  listen_port: 1935
+  application: "live"
+  
+  # Generate nginx config automatically
+  auto_configure: true
+
+# Restream.io configuration (when method = "restream")
+restream:
+  # Single RTMP endpoint that redistributes to all platforms
+  # Sign up at https://restream.io
+  stream_key_env: "RESTREAM_KEY"
+  ingest_url_env: "RESTREAM_URL"
+
+# Monitoring
+monitoring:
+  # Check stream health every N seconds
+  interval_sec: 10
+  
+  # Alert if bitrate drops below threshold
+  bitrate_alert_threshold_kbps: 3000
+  
+  # Alert if frames are dropped
+  frame_drop_alert_percent: 5
+  
+  # Webhook for alerts (optional)
+  # webhook_url: "https://your-webhook-endpoint"

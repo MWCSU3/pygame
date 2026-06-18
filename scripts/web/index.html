@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persona Stream - Control Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2128;
+            --border: #30363d;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent: #58a6ff;
+            --accent-hover: #79c0ff;
+            --success: #3fb950;
+            --warning: #d29922;
+            --danger: #f85149;
+            --purple: #bc8cff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        header h1 span {
+            color: var(--accent);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(63, 185, 80, 0.3);
+        }
+
+        .status-badge.offline {
+            background: rgba(248, 81, 73, 0.15);
+            color: var(--danger);
+            border-color: rgba(248, 81, 73, 0.3);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        .status-badge.offline .status-dot {
+            background: var(--danger);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.2rem;
+        }
+
+        .card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Status Dashboard */
+        .component-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        .component-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .component-card .name {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .component-card .metric {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .component-card .toggle-btn {
+            width: 36px;
+            height: 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+            background: var(--border);
+        }
+
+        .component-card .toggle-btn.active {
+            background: var(--success);
+        }
+
+        .component-card .toggle-btn::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s;
+        }
+
+        .component-card .toggle-btn.active::after {
+            transform: translateX(16px);
+        }
+
+        /* Persona Selector */
+        .persona-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .persona-item {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 0.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.1s;
+        }
+
+        .persona-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .persona-item.active {
+            border-color: var(--accent);
+            background: rgba(88, 166, 255, 0.1);
+        }
+
+        .persona-item .icon {
+            font-size: 2rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .persona-item .label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Audio Controls */
+        .slider-group {
+            margin-bottom: 1rem;
+        }
+
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-group label span {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border);
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: none;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+        }
+
+        .checkbox-group label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Stream Controls */
+        .platform-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .platform-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.7rem 1rem;
+        }
+
+        .platform-row .platform-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .platform-row .platform-status {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .platform-row .platform-status.live {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 0.4rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-start {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-start:hover {
+            background: #2ea043;
+        }
+
+        .btn-stop {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-stop:hover {
+            background: #da3633;
+        }
+
+        /* Log Viewer */
+        .log-viewer {
+            grid-column: 1 / -1;
+        }
+
+        .log-output {
+            background: #0d1117;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            max-height: 300px;
+            overflow-y: auto;
+            color: var(--text-secondary);
+        }
+
+        .log-output .log-line {
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .log-output .log-line.error {
+            color: var(--danger);
+        }
+
+        .log-output .log-line.warning {
+            color: var(--warning);
+        }
+
+        .log-output .log-line.info {
+            color: var(--text-secondary);
+        }
+
+        .uptime {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            .component-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><span>Persona</span> Stream Control Panel</h1>
+        <div>
+            <span class="uptime" id="uptime">Uptime: --:--:--</span>
+            <span class="status-badge" id="connectionStatus">
+                <span class="status-dot"></span>
+                Connected
+            </span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Status Dashboard -->
+        <div class="card">
+            <h2>Pipeline Status</h2>
+            <div class="component-grid" id="componentGrid">
+                <div class="component-card" data-component="face_swap">
+                    <div>
+                        <div class="name">Face Swap</div>
+                        <div class="metric" id="face_swap_metric">-- fps / -- ms</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleComponent('face_swap', this)"></button>
+                </div>
+                <div class="component-card" data-component="voice_transform">
+                    <div>
+                        <div class="name">Voice Transform</div>
+                        <div class="metric" id="voice_transform_metric">-- ms latency</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleComponent('voice_transform', this)"></button>
+                </div>
+                <div class="component-card" data-component="obs">
+                    <div>
+                        <div class="name">OBS Studio</div>
+                        <div class="metric" id="obs_metric">Disconnected</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleComponent('obs', this)"></button>
+                </div>
+                <div class="component-card" data-component="multistream">
+                    <div>
+                        <div class="name">Multi-Stream</div>
+                        <div class="metric" id="multistream_metric">0 platforms</div>
+                    </div>
+                    <button class="toggle-btn" onclick="toggleComponent('multistream', this)"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Persona Selector -->
+        <div class="card">
+            <h2>Persona Selector</h2>
+            <div class="persona-grid" id="personaGrid">
+                <div class="persona-item active" data-persona="default">
+                    <div class="icon">&#128100;</div>
+                    <div class="label">Default</div>
+                </div>
+                <!-- Dynamic personas loaded here -->
+            </div>
+        </div>
+
+        <!-- Audio Controls -->
+        <div class="card">
+            <h2>Audio Controls</h2>
+            <div class="slider-group">
+                <label>Pitch Shift <span id="pitchValue">0</span></label>
+                <input type="range" id="pitchSlider" min="-12" max="12" value="0"
+                       oninput="updateVoiceSetting('pitch_shift', this.value)">
+            </div>
+            <div class="slider-group">
+                <label>Formant Shift <span id="formantValue">0</span></label>
+                <input type="range" id="formantSlider" min="-5" max="5" value="0" step="0.5"
+                       oninput="updateVoiceSetting('formant_shift', this.value)">
+            </div>
+            <div class="slider-group">
+                <label>Noise Gate Threshold <span id="noiseGateValue">-40 dB</span></label>
+                <input type="range" id="noiseGateSlider" min="-60" max="-10" value="-40"
+                       oninput="updateVoiceSetting('noise_gate_threshold', this.value)">
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="noiseGateToggle" checked
+                       onchange="updateVoiceSetting('noise_gate', this.checked)">
+                <label for="noiseGateToggle">Enable Noise Gate</label>
+            </div>
+        </div>
+
+        <!-- Stream Controls -->
+        <div class="card">
+            <h2>Stream Controls</h2>
+            <div class="platform-list" id="platformList">
+                <div class="platform-row" data-platform="twitch">
+                    <div>
+                        <div class="platform-name">Twitch</div>
+                        <div class="platform-status" id="twitch_status">Offline</div>
+                    </div>
+                    <button class="btn btn-start" onclick="controlStream('twitch', 'start')">Start</button>
+                </div>
+                <div class="platform-row" data-platform="youtube">
+                    <div>
+                        <div class="platform-name">YouTube</div>
+                        <div class="platform-status" id="youtube_status">Offline</div>
+                    </div>
+                    <button class="btn btn-start" onclick="controlStream('youtube', 'start')">Start</button>
+                </div>
+                <div class="platform-row" data-platform="tiktok">
+                    <div>
+                        <div class="platform-name">TikTok</div>
+                        <div class="platform-status" id="tiktok_status">Offline</div>
+                    </div>
+                    <button class="btn btn-start" onclick="controlStream('tiktok', 'start')">Start</button>
+                </div>
+                <div class="platform-row" data-platform="kick">
+                    <div>
+                        <div class="platform-name">Kick</div>
+                        <div class="platform-status" id="kick_status">Offline</div>
+                    </div>
+                    <button class="btn btn-start" onclick="controlStream('kick', 'start')">Start</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Log Viewer -->
+        <div class="card log-viewer">
+            <h2>Log Viewer</h2>
+            <div class="log-output" id="logOutput">
+                <div class="log-line info">Waiting for logs...</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // =============================================================
+        // Persona Stream Control Panel - Client JavaScript
+        // =============================================================
+
+        const API_BASE = '';
+        let pollInterval = null;
+        let lastState = null;
+
+        // ------ API Helpers ------
+
+        async function apiGet(endpoint) {
+            try {
+                const res = await fetch(`${API_BASE}${endpoint}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.json();
+            } catch (e) {
+                console.error(`API GET ${endpoint} failed:`, e);
+                setConnectionStatus(false);
+                return null;
+            }
+        }
+
+        async function apiPost(endpoint, body = {}) {
+            try {
+                const res = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body),
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.json();
+            } catch (e) {
+                console.error(`API POST ${endpoint} failed:`, e);
+                return null;
+            }
+        }
+
+        // ------ Status Updates ------
+
+        function setConnectionStatus(connected) {
+            const badge = document.getElementById('connectionStatus');
+            if (connected) {
+                badge.classList.remove('offline');
+                badge.innerHTML = '<span class="status-dot"></span> Connected';
+            } else {
+                badge.classList.add('offline');
+                badge.innerHTML = '<span class="status-dot"></span> Disconnected';
+            }
+        }
+
+        function formatUptime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = Math.floor(seconds % 60);
+            return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function updateDashboard(state) {
+            if (!state) return;
+            setConnectionStatus(true);
+            lastState = state;
+
+            // Update uptime
+            document.getElementById('uptime').textContent = `Uptime: ${formatUptime(state.uptime_seconds || 0)}`;
+
+            // Update component metrics
+            const comps = state.components || {};
+            if (comps.face_swap) {
+                const fs = comps.face_swap;
+                document.getElementById('face_swap_metric').textContent =
+                    fs.running ? `${fs.fps || 0} fps / ${fs.latency_ms || 0} ms` : 'Stopped';
+                setToggleState('face_swap', fs.running);
+            }
+            if (comps.voice_transform) {
+                const vt = comps.voice_transform;
+                document.getElementById('voice_transform_metric').textContent =
+                    vt.running ? `${vt.latency_ms || 0} ms latency` : 'Stopped';
+                setToggleState('voice_transform', vt.running);
+            }
+            if (comps.obs) {
+                const obs = comps.obs;
+                document.getElementById('obs_metric').textContent =
+                    obs.connected ? (obs.streaming ? 'Streaming' : 'Connected') : 'Disconnected';
+                setToggleState('obs', obs.connected);
+            }
+            if (comps.multistream) {
+                const ms = comps.multistream;
+                const count = (ms.active_platforms || []).length;
+                document.getElementById('multistream_metric').textContent = `${count} platform${count !== 1 ? 's' : ''}`;
+                setToggleState('multistream', count > 0);
+            }
+
+            // Update personas
+            updatePersonaGrid(state.available_personas || [], state.active_persona || 'default');
+
+            // Update platform statuses
+            const platforms = state.platforms || {};
+            for (const [name, info] of Object.entries(platforms)) {
+                const statusEl = document.getElementById(`${name}_status`);
+                const row = document.querySelector(`.platform-row[data-platform="${name}"]`);
+                if (statusEl && info) {
+                    if (info.live) {
+                        statusEl.textContent = 'LIVE';
+                        statusEl.classList.add('live');
+                        if (row) {
+                            const btn = row.querySelector('.btn');
+                            btn.className = 'btn btn-stop';
+                            btn.textContent = 'Stop';
+                            btn.onclick = () => controlStream(name, 'stop');
+                        }
+                    } else {
+                        statusEl.textContent = 'Offline';
+                        statusEl.classList.remove('live');
+                        if (row) {
+                            const btn = row.querySelector('.btn');
+                            btn.className = 'btn btn-start';
+                            btn.textContent = 'Start';
+                            btn.onclick = () => controlStream(name, 'start');
+                        }
+                    }
+                }
+            }
+
+            // Update voice settings
+            const voice = state.voice_settings || {};
+            if (voice.pitch_shift !== undefined) {
+                document.getElementById('pitchSlider').value = voice.pitch_shift;
+                document.getElementById('pitchValue').textContent = voice.pitch_shift;
+            }
+            if (voice.formant_shift !== undefined) {
+                document.getElementById('formantSlider').value = voice.formant_shift;
+                document.getElementById('formantValue').textContent = voice.formant_shift;
+            }
+            if (voice.noise_gate_threshold !== undefined) {
+                document.getElementById('noiseGateSlider').value = voice.noise_gate_threshold;
+                document.getElementById('noiseGateValue').textContent = `${voice.noise_gate_threshold} dB`;
+            }
+            if (voice.noise_gate !== undefined) {
+                document.getElementById('noiseGateToggle').checked = voice.noise_gate;
+            }
+        }
+
+        function setToggleState(component, active) {
+            const card = document.querySelector(`.component-card[data-component="${component}"]`);
+            if (card) {
+                const btn = card.querySelector('.toggle-btn');
+                if (active) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            }
+        }
+
+        function updatePersonaGrid(personas, activeName) {
+            const grid = document.getElementById('personaGrid');
+            let html = `
+                <div class="persona-item ${activeName === 'default' ? 'active' : ''}"
+                     data-persona="default" onclick="switchPersona('default')">
+                    <div class="icon">&#128100;</div>
+                    <div class="label">Default</div>
+                </div>
+            `;
+            for (const name of personas) {
+                html += `
+                    <div class="persona-item ${activeName === name ? 'active' : ''}"
+                         data-persona="${name}" onclick="switchPersona('${name}')">
+                        <div class="icon">&#127917;</div>
+                        <div class="label">${name}</div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        // ------ Actions ------
+
+        async function toggleComponent(name, btn) {
+            const isActive = btn.classList.contains('active');
+            const result = await apiPost(`/api/components/${name}/toggle`, { enable: !isActive });
+            if (result) {
+                btn.classList.toggle('active');
+            }
+        }
+
+        async function switchPersona(name) {
+            const result = await apiPost('/api/persona/switch', { name });
+            if (result) {
+                // Update UI immediately
+                document.querySelectorAll('.persona-item').forEach(el => {
+                    el.classList.toggle('active', el.dataset.persona === name);
+                });
+            }
+        }
+
+        let voiceSettingTimeout = null;
+        function updateVoiceSetting(key, value) {
+            // Update display
+            if (key === 'pitch_shift') {
+                document.getElementById('pitchValue').textContent = value;
+            } else if (key === 'formant_shift') {
+                document.getElementById('formantValue').textContent = value;
+            } else if (key === 'noise_gate_threshold') {
+                document.getElementById('noiseGateValue').textContent = `${value} dB`;
+            }
+
+            // Debounce API calls
+            clearTimeout(voiceSettingTimeout);
+            voiceSettingTimeout = setTimeout(() => {
+                const payload = {};
+                payload[key] = (key === 'noise_gate') ? value : parseFloat(value);
+                apiPost('/api/voice/settings', payload);
+            }, 200);
+        }
+
+        async function controlStream(platform, action) {
+            const result = await apiPost(`/api/stream/${platform}/${action}`);
+            if (result) {
+                // Refresh status immediately
+                pollStatus();
+            }
+        }
+
+        // ------ Log Viewer ------
+
+        async function pollLogs() {
+            const data = await apiGet('/api/logs?lines=50');
+            if (data && data.logs) {
+                const output = document.getElementById('logOutput');
+                output.innerHTML = data.logs.map(line => {
+                    let cls = 'info';
+                    if (line.includes('ERROR') || line.includes('error')) cls = 'error';
+                    else if (line.includes('WARNING') || line.includes('warning')) cls = 'warning';
+                    return `<div class="log-line ${cls}">${escapeHtml(line)}</div>`;
+                }).join('');
+                output.scrollTop = output.scrollHeight;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ------ Polling Loop ------
+
+        async function pollStatus() {
+            const state = await apiGet('/api/status');
+            updateDashboard(state);
+        }
+
+        function startPolling() {
+            pollStatus();
+            pollLogs();
+            pollInterval = setInterval(() => {
+                pollStatus();
+                pollLogs();
+            }, 3000);
+        }
+
+        // ------ Init ------
+
+        document.addEventListener('DOMContentLoaded', () => {
+            startPolling();
+        });
+    </script>
+</body>
+</html>

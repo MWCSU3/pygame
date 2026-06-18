@@ -1,0 +1,158 @@
+{
+  "_comment": "OBS Scene Collection for Persona Stream. Import via OBS → Scene Collection → Import.",
+  "name": "PersonaStream",
+  "scenes": [
+    {
+      "name": "Main - Persona Live",
+      "sources": [
+        {
+          "name": "PersonaCam",
+          "type": "v4l2_input",
+          "settings": {
+            "device": "/dev/video10",
+            "resolution": "1280x720",
+            "fps": 30,
+            "color_space": "default",
+            "buffering": false
+          },
+          "windows_type": "dshow_input",
+          "windows_settings": {
+            "video_device_id": "OBS Virtual Camera",
+            "resolution": "1280x720",
+            "fps": 30
+          },
+          "position": { "x": 0, "y": 0 },
+          "size": { "width": 1920, "height": 1080 },
+          "crop": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+          "transform": "fit_to_screen"
+        },
+        {
+          "name": "PersonaVoice",
+          "type": "pulse_input_capture",
+          "settings": {
+            "device": "PersonaVoiceSrc"
+          },
+          "windows_type": "wasapi_input_capture",
+          "windows_settings": {
+            "device_id": "CABLE Output (VB-Audio Virtual Cable)"
+          },
+          "volume_db": 0.0,
+          "monitoring": "monitor_and_output"
+        },
+        {
+          "name": "Overlay - Stream Info",
+          "type": "text_ft2_source",
+          "settings": {
+            "text": "",
+            "font": { "face": "Sans Serif", "size": 24 },
+            "color": "#FFFFFF",
+            "opacity": 80
+          },
+          "position": { "x": 20, "y": 20 },
+          "visible": false
+        },
+        {
+          "name": "Background",
+          "type": "color_source",
+          "settings": {
+            "color": "#1A1A2E",
+            "width": 1920,
+            "height": 1080
+          },
+          "position": { "x": 0, "y": 0 },
+          "order": "bottom"
+        }
+      ]
+    },
+    {
+      "name": "Starting Soon",
+      "sources": [
+        {
+          "name": "StartingText",
+          "type": "text_ft2_source",
+          "settings": {
+            "text": "Starting Soon...",
+            "font": { "face": "Sans Serif", "size": 72, "style": "Bold" },
+            "color": "#FFFFFF"
+          },
+          "position": { "x": "center", "y": "center" }
+        },
+        {
+          "name": "Background",
+          "type": "color_source",
+          "settings": {
+            "color": "#1A1A2E",
+            "width": 1920,
+            "height": 1080
+          }
+        }
+      ]
+    },
+    {
+      "name": "BRB",
+      "sources": [
+        {
+          "name": "BRBText",
+          "type": "text_ft2_source",
+          "settings": {
+            "text": "Be Right Back",
+            "font": { "face": "Sans Serif", "size": 72, "style": "Bold" },
+            "color": "#FFFFFF"
+          },
+          "position": { "x": "center", "y": "center" }
+        },
+        {
+          "name": "Background",
+          "type": "color_source",
+          "settings": {
+            "color": "#1A1A2E",
+            "width": 1920,
+            "height": 1080
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ending",
+      "sources": [
+        {
+          "name": "EndingText",
+          "type": "text_ft2_source",
+          "settings": {
+            "text": "Thanks for watching!",
+            "font": { "face": "Sans Serif", "size": 72, "style": "Bold" },
+            "color": "#FFFFFF"
+          },
+          "position": { "x": "center", "y": "center" }
+        },
+        {
+          "name": "Background",
+          "type": "color_source",
+          "settings": {
+            "color": "#1A1A2E",
+            "width": 1920,
+            "height": 1080
+          }
+        }
+      ]
+    }
+  ],
+  "output_settings": {
+    "mode": "advanced",
+    "encoder": "nvenc_h264",
+    "rate_control": "CBR",
+    "bitrate_kbps": 6000,
+    "keyframe_interval_sec": 2,
+    "preset": "Quality",
+    "profile": "high",
+    "resolution": "1920x1080",
+    "fps": 30,
+    "audio_bitrate_kbps": 160,
+    "audio_sample_rate": 48000
+  },
+  "websocket": {
+    "enabled": true,
+    "port": 4455,
+    "password": "change-me-in-obs-settings"
+  }
+}

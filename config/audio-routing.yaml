@@ -1,0 +1,99 @@
+# ============================================================================
+# Audio Routing Configuration
+# ============================================================================
+# Defines how audio flows between physical devices, voice transformation,
+# and the streaming output.
+
+# Platform-specific audio subsystem
+platform:
+  # "pulseaudio" (Linux), "wasapi" (Windows), "coreaudio" (macOS)
+  backend: "pulseaudio"
+
+# Virtual audio devices created during setup
+virtual_devices:
+  # The virtual sink where transformed voice is written
+  voice_sink:
+    linux: "PersonaVoice"
+    windows: "CABLE Input (VB-Audio Virtual Cable)"
+    macos: "BlackHole 2ch"
+  
+  # The virtual source OBS reads from
+  voice_source:
+    linux: "PersonaVoiceSrc"
+    windows: "CABLE Output (VB-Audio Virtual Cable)"
+    macos: "BlackHole 2ch"
+
+# Audio routing chain
+routing:
+  # Step 1: Physical mic → Voice Transform engine
+  mic_to_transform:
+    source: "default"  # Physical microphone
+    destination: "voice_transform_engine"
+  
+  # Step 2: Voice Transform engine → Virtual audio sink
+  transform_to_virtual:
+    source: "voice_transform_engine"
+    destination: "PersonaVoice"
+  
+  # Step 3: Virtual audio source → OBS audio input
+  virtual_to_obs:
+    source: "PersonaVoiceSrc"
+    destination: "obs_audio_input"
+
+# PulseAudio specific configuration (Linux)
+pulseaudio:
+  # Create these sinks/sources on startup
+  create_devices:
+    - type: "null-sink"
+      name: "PersonaVoice"
+      description: "Persona Stream Voice Output"
+      rate: 48000
+      channels: 1
+    
+    - type: "virtual-source"
+      name: "PersonaVoiceSrc"
+      master: "PersonaVoice.monitor"
+      description: "Persona Stream Voice Source"
+      rate: 48000
+      channels: 1
+  
+  # Default volumes (0.0 – 1.0)
+  volumes:
+    mic_input: 1.0
+    voice_output: 1.0
+    monitor: 0.3
+
+# WASAPI specific configuration (Windows)
+wasapi:
+  # Exclusive mode for lower latency (may block other apps)
+  exclusive_mode: false
+  
+  # Buffer size in ms
+  buffer_ms: 20
+  
+  # Virtual cable device names (VB-CABLE)
+  virtual_cable:
+    input: "CABLE Input (VB-Audio Virtual Cable)"
+    output: "CABLE Output (VB-Audio Virtual Cable)"
+
+# Noise suppression (applied before voice transform)
+pre_processing:
+  noise_suppression:
+    enabled: true
+    # "rnnoise" (lightweight), "deepfilter" (AI-based, better quality)
+    method: "rnnoise"
+    aggressiveness: 0.7
+  
+  # High-pass filter to remove rumble/plosives
+  high_pass:
+    enabled: true
+    cutoff_hz: 80
+    order: 4
+  
+  # Compressor to normalize mic levels
+  compressor:
+    enabled: true
+    threshold_db: -20
+    ratio: 4.0
+    attack_ms: 5
+    release_ms: 50
